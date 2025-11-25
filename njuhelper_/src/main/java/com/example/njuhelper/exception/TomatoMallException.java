@@ -24,5 +24,11 @@ public class TomatoMallException extends RuntimeException {
 
   public static TomatoMallException notLogin(){return new TomatoMallException("未登录","401");}
 
+  public static TomatoMallException productNotExist(){return new TomatoMallException("商品不存在","400");}
+
+  public static TomatoMallException invalidProductId(){return new TomatoMallException("无效的商品id","400");}
+
+  public static TomatoMallException titleAlreadyExist(){return new TomatoMallException("该商品名已经存在","000");}
+
 
 }

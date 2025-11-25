@@ -1,0 +1,99 @@
+package com.example.njuhelper.service.serviceImpl;
+
+import com.example.njuhelper.po.Product;
+import com.example.njuhelper.repository.ProductRepository;
+import com.example.njuhelper.service.ProductService;
+import com.example.njuhelper.vo.ProductVO;
+import org.springframework.beans.factory.annotation.Autowired;
+
+import com.example.njuhelper.exception.TomatoMallException;
+import javax.transaction.Transactional;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+public class ProductServiceImpl implements ProductService {
+    @Autowired
+    ProductRepository productRepository;
+
+
+    //获取商品列表
+    @Override
+    public List<ProductVO> getAllProductInfo(){
+        return productRepository.findAll().stream().map(Product::toVO).collect(Collectors.toList());
+    }
+
+    //获取商品特定信息
+    @Override
+    public ProductVO getProductInfo(String id){
+        try {
+
+            Integer productId = Integer.valueOf(id);  // 把String类型的id转为Integer
+            System.out.println(productId);  // 打印错误的 ID 格式
+            Product product = productRepository.findById(productId).orElse(null);
+            if (product == null) {
+                throw TomatoMallException.productNotExist();
+            }
+            return product.toVO();
+        } catch (NumberFormatException e) {
+            System.out.println("Invalid ID format: " + id);  // 打印错误的 ID 格式
+            throw TomatoMallException.invalidProductId();
+        }
+    }
+
+    //更新商品信息
+    @Override
+    @Transactional
+    public String updateProductInfo(ProductVO productVO){
+        Product product = productRepository.findById(productVO.getId()).orElse(null);
+        if (product == null) {
+            throw TomatoMallException.productNotExist();
+        }
+        product.setTitle(productVO.getTitle());
+        product.setPrice(productVO.getPrice());
+        product.setDescription(productVO.getDescription());
+        product.setCover(productVO.getCover());
+        product.setDetail(productVO.getDetail());
+
+
+        productRepository.save(product);
+        return "更新成功";
+    }
+
+    //添加商品
+    @Override
+    public ProductVO addProduct(ProductVO productVO){
+        // 1. 判断商品是否已存在
+        Product product = productRepository.findByTitle(productVO.getTitle());
+        if (product != null) {
+            throw TomatoMallException.titleAlreadyExist();
+        }
+
+        // 3. 构建 Product 实体对象
+        Product newProduct = productVO.toPO();
+        productRepository.save(newProduct);
+
+        return newProduct.toVO(); // 返回保存后的 ProductVO
+    }
+
+
+    //删除商品
+    @Override
+    @Transactional
+    public String deleteProduct(String id){
+        try {
+            Integer productId = Integer.valueOf(id);  // 转换为 Integer 类型
+            Product product = productRepository.findById(productId).orElse(null);
+            if (product == null) {
+                throw TomatoMallException.productNotExist();
+            }
+
+            // 删除商品
+            productRepository.deleteById(productId);
+            return "删除成功";
+        } catch (NumberFormatException e) {
+            throw TomatoMallException.invalidProductId();  // 处理无效的ID格式
+        }
+    }
+}

@@ -1,0 +1,36 @@
+package com.example.njuhelper.vo;
+
+import com.example.njuhelper.po.Product;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+@Getter
+@Setter
+@NoArgsConstructor
+public class ProductVO {
+    private Integer id;          // 商品ID
+    private String title;       // 商品名称
+    private BigDecimal price;   // 商品价格
+    private String description; // 商品描述
+    private List<String> cover;       // 商品封面URL
+    private String detail;      // 商品详情
+
+
+    public Product toPO() {
+        Product product = new Product();
+        product.setId(this.id);
+        product.setPrice(this.price);
+        product.setDetail(this.detail);
+        product.setTitle(this.title);
+        product.setCover(this.cover);
+        product.setDescription(this.description);
+
+        return product;
+    }
+
+}
+

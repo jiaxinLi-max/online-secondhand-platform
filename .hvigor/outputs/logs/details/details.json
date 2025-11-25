@@ -1,0 +1,72 @@
+{
+  "HVIGOR_OHOS_PLUGIN": {
+    "MODULES": [
+      {
+        "MODULE_NAME": "923fe53966c6cd9343e11af776cd4b05be315ea4b200b02e4d5dfb0f929b73bf",
+        "API_TYPE": "stageMode"
+      }
+    ],
+    "NATIVE_COMPILER": "Default",
+    "BUILD_MODE": "debug",
+    "USE_NORMALIZED_OHMURL": true
+  },
+  "HVIGOR": {
+    "IS_INCREMENTAL": true,
+    "IS_DAEMON": true,
+    "IS_PARALLEL": true,
+    "IS_HVIGORFILE_TYPE_CHECK": false,
+    "TASK_TIME": {
+      "923fe53966c6cd9343e11af776cd4b05be315ea4b200b02e4d5dfb0f929b73bf": {
+        "init": 801800,
+        "PreBuild": 122109800,
+        "CreateModuleInfo": 915500,
+        "MergeProfile": 6208400,
+        "CreateBuildProfile": 3611700,
+        "PreCheckSyscap": 700300,
+        "GeneratePkgContextInfo": 15922700,
+        "ProcessProfile": 161613600,
+        "ProcessRouterMap": 8079700,
+        "ProcessShareConfig": 8120000,
+        "ProcessStartupConfig": 4143200,
+        "PreviewProcessResource": 3992900,
+        "GenerateLoaderJson": 20540700,
+        "PreviewCompileResource": 553516100,
+        "PreviewHookCompileResource": 390400,
+        "CopyPreviewProfile": 6248200,
+        "ReplacePreviewerPage": 433000,
+        "buildPreviewerResource": 389900,
+        "PreviewUpdateAssets": 8863200,
+        "PreviewArkTS": 6731827200,
+        "PreviewBuild": 227200
+      },
+      "APP": {
+        "init": 291000
+      }
+    },
+    "APIS": [
+      "getHvigorConfig",
+      "getRootNodeDescriptor",
+      "getChildNode",
+      "getNodeByName",
+      "getAllNodes",
+      "getRootNode",
+      "getNodeName",
+      "getStartParams",
+      "buildFinished",
+      "getNodePath",
+      "subNodes",
+      "getExtraOption",
+      "getExtParam",
+      "getExtParams",
+      "getProperty",
+      "getProperties",
+      "getParameter",
+      "getProductName",
+      "nodesEvaluated",
+      "getCommandEntryTask"
+    ],
+    "CONFIG_PROPERTIES": {},
+    "BUILD_ID": "202511182232585030",
+    "TOTAL_TIME": 7819677400
+  }
+}
