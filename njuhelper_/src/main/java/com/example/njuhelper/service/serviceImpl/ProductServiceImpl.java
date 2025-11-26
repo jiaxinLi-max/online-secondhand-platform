@@ -7,12 +7,15 @@ import com.example.njuhelper.vo.ProductVO;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.example.njuhelper.exception.TomatoMallException;
+import org.springframework.stereotype.Service;
+
 import javax.transaction.Transactional;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+@Service
 public class ProductServiceImpl implements ProductService {
     @Autowired
     ProductRepository productRepository;
