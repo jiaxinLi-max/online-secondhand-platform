@@ -25,6 +25,10 @@ public class Product {
     private Integer id;
 
     @Basic
+    @Column(name="user_id",nullable = false)
+    private Integer userId;//关联用户id
+
+    @Basic
     @Column(name="title",nullable = false)
     private String title;
 
@@ -45,10 +49,16 @@ public class Product {
     @Column(name = "detail")
     private String detail;
 
+    //和库存的关联
+    @OneToOne(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Stockpile stockpile;
+
+
 
     public ProductVO toVO(){
         ProductVO productVO=new ProductVO();
         productVO.setId(this.id);
+        productVO.setUserId(this.userId);
         productVO.setPrice(this.price);
         productVO.setDetail(this.detail);
         productVO.setCover(this.cover);

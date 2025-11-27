@@ -1,6 +1,7 @@
 package com.example.njuhelper.service;
 
 import com.example.njuhelper.vo.ProductVO;
+import com.example.njuhelper.vo.StockpileVO;
 
 import java.util.List;
 
@@ -14,4 +15,8 @@ public interface ProductService {
     ProductVO addProduct(ProductVO productVO);
 
     String deleteProduct(String id);
+
+    String updateStock(String productId, StockpileVO stockpileVO);
+
+    StockpileVO getStock(String id);
 }

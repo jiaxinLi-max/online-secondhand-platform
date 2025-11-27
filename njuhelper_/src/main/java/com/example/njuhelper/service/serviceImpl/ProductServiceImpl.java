@@ -1,9 +1,12 @@
 package com.example.njuhelper.service.serviceImpl;
 
 import com.example.njuhelper.po.Product;
+import com.example.njuhelper.po.Stockpile;
 import com.example.njuhelper.repository.ProductRepository;
+import com.example.njuhelper.repository.StockpileRepository;
 import com.example.njuhelper.service.ProductService;
 import com.example.njuhelper.vo.ProductVO;
+import com.example.njuhelper.vo.StockpileVO;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.example.njuhelper.exception.TomatoMallException;
@@ -11,14 +14,15 @@ import org.springframework.stereotype.Service;
 
 import javax.transaction.Transactional;
 import java.util.List;
-import java.util.Objects;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
 public class ProductServiceImpl implements ProductService {
     @Autowired
     ProductRepository productRepository;
+
+    @Autowired
+    StockpileRepository stockpileRepository;
 
 
     //获取商品列表
@@ -93,8 +97,56 @@ public class ProductServiceImpl implements ProductService {
             }
 
             // 删除商品
+            stockpileRepository.deleteByProductId(productId);  // 根据 productId 删除库存信息
             productRepository.deleteById(productId);
             return "删除成功";
+        } catch (NumberFormatException e) {
+            throw TomatoMallException.invalidProductId();  // 处理无效的ID格式
+        }
+    }
+
+    //更新商品库存
+    @Override
+    public String updateStock(String productId, StockpileVO stockpileVO){
+        try {
+            Integer id = Integer.valueOf(productId);  // 转换为 Integer 类型
+            Product product = productRepository.findById(id).orElse(null);
+            if (product == null) {
+                throw TomatoMallException.productNotExist();
+            }
+            Stockpile stockpile = stockpileRepository.findByProductId(id);
+            if (stockpile == null) {
+                stockpile = new Stockpile();
+                stockpile.setAmount(0);
+                stockpile.setProduct(product);
+            }
+
+            stockpile.setAmount(stockpileVO.getAmount()); // 更新库存数
+            stockpileRepository.save(stockpile);
+
+            return "调整库存成功"; // 返回操作成功
+        } catch (NumberFormatException e) {
+            throw TomatoMallException.invalidProductId();  // 处理无效的ID格式
+        }
+    }
+
+    //查询商品库存
+    @Override
+    public StockpileVO getStock(String id){
+        try {
+            Integer productId = Integer.valueOf(id);  // 转换为 Integer 类型
+            Product product = productRepository.findById(productId).orElse(null);
+            if (product == null) {
+                throw TomatoMallException.productNotExist();
+            }
+            Stockpile stockpile = stockpileRepository.findByProductId(productId);
+            if (stockpile == null) {
+                stockpile = new Stockpile();
+                stockpile.setAmount(0);
+                stockpile.setProduct(product);
+                stockpileRepository.save(stockpile);
+            }
+            return stockpile.toVO();
         } catch (NumberFormatException e) {
             throw TomatoMallException.invalidProductId();  // 处理无效的ID格式
         }
