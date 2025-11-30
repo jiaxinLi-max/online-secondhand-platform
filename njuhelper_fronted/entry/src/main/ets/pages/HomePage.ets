@@ -40,11 +40,12 @@ struct HomePage {
     this.filterSnacks(); // Re-filter to update the UI with the new isInCart status
     console.log('购物车:', JSON.stringify(cartItems));
   }
+
   build() {
     Column() {
       // 顶部导航栏
       Row() {
-        Text('零食商城')
+        Text('商城')
           .fontSize(25)
           .fontWeight(FontWeight.Bold)
           .fontColor(Color.White)
@@ -54,47 +55,78 @@ struct HomePage {
       .backgroundColor('#f8de75')
       .padding({ left: 15, right: 15 })
       .alignItems(VerticalAlign.Center)
+
       // 主内容区域
-      Row() {
-        // 左侧分类栏
-        Column() {
-          List() {
-            ListItem() {
-              Text('全部')
-                .fontSize(this.selectedCategory === 0 ? 20 : 16)
-                .fontWeight(this.selectedCategory === 0 ? FontWeight.Bold : FontWeight.Normal)
-                .fontColor(this.selectedCategory === 0 ? Color.Red : Color.Black)
+      Row() {  // 使用Row实现横向标签栏
+          Text('全部')
+            .fontSize(this.selectedCategory === 0 ? 20 : 16)
+            .fontWeight(this.selectedCategory === 0 ? FontWeight.Bold : FontWeight.Normal)
+            .fontColor(this.selectedCategory === 0 ? Color.Red : Color.Black)
+            .padding(10)
+            // .width('100%')
+            .textAlign(TextAlign.Center)
+            .onClick(() => {
+              this.selectedCategory = 0;
+              this.filterSnacks();
+            })
+          ForEach(categories, (category:Category) => {
+              Text(category.name)
+                .fontSize(this.selectedCategory === category.id ? 20 : 16)
+                .fontWeight(this.selectedCategory === category.id ? FontWeight.Bold : FontWeight.Normal)
+                .fontColor(this.selectedCategory === category.id ? Color.Red : Color.Black)
                 .padding(10)
-                .width('100%')
+                // .width('100%')
                 .textAlign(TextAlign.Center)
                 .onClick(() => {
-                  this.selectedCategory = 0;
+                  this.selectedCategory = category.id;
                   this.filterSnacks();
                 })
-            }
-            ForEach(categories, (category:Category) => {
-              ListItem() {
-                Text(category.name)
-                  .fontSize(this.selectedCategory === category.id ? 20 : 16)
-                  .fontWeight(this.selectedCategory === category.id ? FontWeight.Bold : FontWeight.Normal)
-                  .fontColor(this.selectedCategory === category.id ? Color.Red : Color.Black)
-                  .padding(10)
-                  .width('100%')
-                  .textAlign(TextAlign.Center)
-                  .onClick(() => {
-                    this.selectedCategory = category.id;
-                    this.filterSnacks();
-                  })
-              }
-            })
-          }
-          .width('100%')
-          .height('100%')
-          .backgroundColor(Color.White)
-        }
-        .width('30%')
-        .height('100%')
-        .backgroundColor(Color.Gray)
+          })
+      }
+      // .padding(12)
+      .width('100%')
+
+
+      Row() {
+        // // 左侧分类栏
+        // Column() {
+        //   List() {
+        //     ListItem() {
+        //       Text('全部')
+        //         .fontSize(this.selectedCategory === 0 ? 20 : 16)
+        //         .fontWeight(this.selectedCategory === 0 ? FontWeight.Bold : FontWeight.Normal)
+        //         .fontColor(this.selectedCategory === 0 ? Color.Red : Color.Black)
+        //         .padding(10)
+        //         .width('100%')
+        //         .textAlign(TextAlign.Center)
+        //         .onClick(() => {
+        //           this.selectedCategory = 0;
+        //           this.filterSnacks();
+        //         })
+        //     }
+        //     ForEach(categories, (category:Category) => {
+        //       ListItem() {
+        //         Text(category.name)
+        //           .fontSize(this.selectedCategory === category.id ? 20 : 16)
+        //           .fontWeight(this.selectedCategory === category.id ? FontWeight.Bold : FontWeight.Normal)
+        //           .fontColor(this.selectedCategory === category.id ? Color.Red : Color.Black)
+        //           .padding(10)
+        //           .width('100%')
+        //           .textAlign(TextAlign.Center)
+        //           .onClick(() => {
+        //             this.selectedCategory = category.id;
+        //             this.filterSnacks();
+        //           })
+        //       }
+        //     })
+        //   }
+        //   .width('100%')
+        //   .height('100%')
+        //   .backgroundColor(Color.White)
+        // }
+        // .width('30%')
+        // .height('100%')
+        // .backgroundColor(Color.Gray)
 
         // 右侧商品展示区域
         Scroll() {
@@ -151,11 +183,11 @@ struct HomePage {
           .height('100%')
           .padding(10)
         }
-        .width('70%')
+        .width('100%')
         .height('100%')
       }
       .width('100%')
-      .height('calc(100% - 56vp)') // 减去顶部导航栏的高度
+      .height('calc(100% - 110vp)') // 减去顶部导航栏的高度
     }
     .width('100%')
     .height('100%')
