@@ -1,22 +1,37 @@
 import router from '@ohos.router';
 import { categories, snacks, cartItems, Snack, CartItem, Category } from '../common/Data';
-
+import {PostApi} from '../api/PostApi'
 @Entry
 @Component
 struct HomePage {
   @State selectedCategory: number = 0;
+  @State searchText: string = '';
   @State currentSnacks: Snack[] = [];
+
   aboutToAppear() {
     this.filterSnacks();
   }
 
   filterSnacks() {
-    if (this.selectedCategory === 0) {
-      this.currentSnacks = [...snacks];
-    } else {
-      this.currentSnacks = [...snacks.filter(snack => snack.categoryId === this.selectedCategory)];
+    let filtered = [...snacks];
+
+    // 分类过滤
+    if (this.selectedCategory !== 0) {
+      filtered = filtered.filter(snack => snack.categoryId === this.selectedCategory);
     }
+
+    // 搜索过滤
+    if (this.searchText.trim()) {
+      const keyword = this.searchText.toLowerCase();
+      filtered = filtered.filter(snack =>
+        snack.name.toLowerCase().includes(keyword)
+      );
+    }
+
+    this.currentSnacks = filtered;
   }
+
+
   addToCart(snack: Snack) {
     let existingItem = cartItems.find(item => item.id === snack.id);
     if (existingItem) {
@@ -38,8 +53,9 @@ struct HomePage {
       snacks[snackIndex].isInCart = true;
     }
     this.filterSnacks(); // Re-filter to update the UI with the new isInCart status
-    console.log('购物车:', JSON.stringify(cartItems));
+    console.log('收藏:', JSON.stringify(cartItems));
   }
+
 
   build() {
     Column() {
@@ -55,6 +71,21 @@ struct HomePage {
       .backgroundColor('#f8de75')
       .padding({ left: 15, right: 15 })
       .alignItems(VerticalAlign.Center)
+
+      // // 搜索框
+      // Row() {
+      //   TextInput()
+      //     .placeholder('搜索商品')
+      //     .backgroundColor(Color.White)
+      //     .width('90%')
+      //     .height(40)
+      //     .margin({ top: 8, bottom: 8 })
+      //     .borderRadius(20)
+      //     .padding({ left: 30, right: 30 })
+      //     .fontSize(16)
+      // }
+      // .width('100%')
+      // .justifyContent(FlexAlign.Center)
 
       // 主内容区域
       Row() {  // 使用Row实现横向标签栏
@@ -187,7 +218,7 @@ struct HomePage {
         .height('100%')
       }
       .width('100%')
-      .height('calc(100% - 110vp)') // 减去顶部导航栏的高度
+      .height('calc(100% - 110vp)') // 调整高度适应新增搜索框
     }
     .width('100%')
     .height('100%')
@@ -195,6 +226,6 @@ struct HomePage {
   }
 }
 
-export default HomePage;
 
+export default HomePage;
 
