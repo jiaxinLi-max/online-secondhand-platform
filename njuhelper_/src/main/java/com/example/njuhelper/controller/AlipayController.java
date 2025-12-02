@@ -98,6 +98,27 @@ public class AlipayController {
             boolean checkSignature = AlipaySignature.rsa256CheckContent(content, sign, alipayPublicKey, "UTF-8"); // 验证签名
             // 支付宝验签
             if (checkSignature) {
+                String outTradeNo = params.get("out_trade_no"); // 您的订单号 (包含 OrderId)
+                String alipayTradeNo = params.get("trade_no"); // 支付宝交易号
+                String payTime = params.get("gmt_payment");
+
+                String orderIdStr = outTradeNo.split("_")[0];
+                Integer orderId = Integer.valueOf(orderIdStr);
+
+                // 1. 更新订单状态为 PAID
+                orderService.updateOrderStatus(orderId, alipayTradeNo, payTime);
+
+                // 2. !!! 立即执行转账操作 !!!
+                try {
+                    Map<String, Object> transferResult = orderService.transferToSeller(orderId);
+                    log.info("即时转账尝试完成，结果: {}", transferResult);
+
+                } catch (Exception e) {
+                    log.error("订单ID {} 支付成功，但转账失败！需要人工介入！", orderId, e);
+                    // 异步通知必须尽快返回 'success'，这里的转账失败只能记录日志，不能阻止返回
+                    // 实际生产中应放入消息队列或重试机制处理。
+                }
+
                 // 验签通过 可做自己需要的操作
                 System.out.println("交易名称: " + params.get("subject"));
                 System.out.println("交易状态: " + params.get("trade_status"));

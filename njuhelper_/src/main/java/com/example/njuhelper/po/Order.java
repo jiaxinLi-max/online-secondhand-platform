@@ -71,6 +71,22 @@ public class Order {
     @Column(name = "pay_time")
     private String payTime;
 
+    /** 商家侧转账唯一订单号 (用于防止重复转账) */
+    @Column(name = "transfer_out_biz_no", length = 64)
+    private String transferOutBizNo;
+
+    /** 支付宝返回的转账单号 (order_id) */
+    @Column(name = "alipay_transfer_id", length = 64)
+    private String alipayTransferId;
+
+    /** 转账状态 (如 TRANSFER_PENDING, TRANSFER_SUCCESS, TRANSFER_FAILED) */
+    @Column(name = "transfer_status", length = 30)
+    private String transferStatus;
+
+    /** 转账完成时间 */
+    @Column(name = "transfer_time")
+    private Timestamp transferTime;
+
     @Autowired
     AccountRepository accountRepository;
 

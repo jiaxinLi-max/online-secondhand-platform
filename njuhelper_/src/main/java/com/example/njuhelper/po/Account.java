@@ -36,6 +36,10 @@ public class Account {
     private String avatar;
 
     @Basic
+    @Column(name = "alipayId",nullable = false)  //数据库  下划线
+    private String alipayId;
+
+    @Basic
     @Column(name = "role",nullable = false)  //数据库  下划线
     private String role;
 
