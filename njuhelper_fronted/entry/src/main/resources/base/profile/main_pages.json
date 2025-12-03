@@ -4,15 +4,15 @@
     "pages/LoginPage",
     "pages/RegisterPage",
     "pages/HomePage",
-<<<<<<< HEAD
-    "pages/EditProfilePage"
-=======
+
+    "pages/EditProfilePage",
+
     "pages/DetailPage",
     "pages/EditPage",
     "pages/PublishPage",
     "pages/ProfilePage",
     "pages/OrdersPage"
->>>>>>> e8b981df1b74fb86b67fda1e3e62a83a378589e1
+
   ]
 }
 

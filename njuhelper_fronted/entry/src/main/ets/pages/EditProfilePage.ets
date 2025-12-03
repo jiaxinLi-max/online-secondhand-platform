@@ -1,6 +1,9 @@
 import router from '@ohos.router';
 import http from '@ohos.net.http';
 import promptAction from '@ohos.promptAction';
+import {  UserApi} from '../api/UserApi';
+//import { ApiResponse } from '../model/Response';
+import { UserInfoRequest} from '../model/User';
 
 // 用户信息类型
 interface UserInfo {

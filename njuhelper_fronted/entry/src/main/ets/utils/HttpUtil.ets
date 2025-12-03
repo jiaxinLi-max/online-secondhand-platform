@@ -9,7 +9,8 @@ export class HttpUtil {
   static async request<T>(
     url: string,
     method: http.RequestMethod,
-    data?: Object
+    data?: Object,
+    extraHeaders?: Record<string, string>
   ): Promise<T> {
 
     const httpRequest = http.createHttp();

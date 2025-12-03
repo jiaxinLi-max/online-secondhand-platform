@@ -31,12 +31,9 @@ struct LoginPage {
 
   build() {
     Column() {
-<<<<<<< HEAD
-      // Logo 图片
-      Image($r('app.media.appLogo'))
-=======
+
       Image($r('app.media.appLogo2'))
->>>>>>> e8b981df1b74fb86b67fda1e3e62a83a378589e1
+
         .width(80)
         .height(80)
         .margin({ bottom: 20 })
