@@ -1,10 +1,14 @@
 {
   "app": {
-    "bundleName": "com.example.myapplication",
+    "bundleName": "com.mdr.myapplication",
     "vendor": "example",
     "versionCode": 1000000,
     "versionName": "1.0.0",
-    "icon": "$media:layered_image",
+<<<<<<< HEAD
+    "icon": "$media:app_icon",
+=======
+    "icon": "$media:app_icon2",
+>>>>>>> e8b981df1b74fb86b67fda1e3e62a83a378589e1
     "label": "$string:app_name"
   }
 }

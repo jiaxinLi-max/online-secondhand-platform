@@ -5,19 +5,39 @@
     "description": "$string:module_desc",
     "mainElement": "EntryAbility",
     "deviceTypes": [
-      "phone"
+      "phone",
+      "tablet",
+      "2in1"
     ],
     "deliveryWithInstall": true,
     "installationFree": false,
+
+    // 1. 权限配置 (你已经加好的)
+    "requestPermissions": [
+      {
+        "name": "ohos.permission.INTERNET"
+      }
+    ],
+
+    // 2. ↓↓↓↓↓↓↓↓↓↓↓ 这里是必须新增的引用配置 ↓↓↓↓↓↓↓↓↓↓↓
+    // 告诉系统去 profile 文件夹下找名为 network_config 的文件
+    "metadata": [
+      {
+        "name": "network_config",
+        "resource": "$profile:network_config"
+      }
+    ],
+    // ↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑
+
     "pages": "$profile:main_pages",
     "abilities": [
       {
         "name": "EntryAbility",
         "srcEntry": "./ets/entryability/EntryAbility.ets",
         "description": "$string:EntryAbility_desc",
-        "icon": "$media:layered_image",
+        "icon": "$media:appLogo",
         "label": "$string:EntryAbility_label",
-        "startWindowIcon": "$media:startIcon",
+        "startWindowIcon": "$media:appLogo",
         "startWindowBackground": "$color:start_window_background",
         "exported": true,
         "skills": [
@@ -26,7 +46,7 @@
               "entity.system.home"
             ],
             "actions": [
-              "ohos.want.action.home"
+              "action.system.home"
             ]
           }
         ]
@@ -43,7 +63,7 @@
             "name": "ohos.extension.backup",
             "resource": "$profile:backup_config"
           }
-        ],
+        ]
       }
     ]
   }

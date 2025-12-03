@@ -10,7 +10,11 @@
     },
     {
       "name": "EntryAbility_label",
-      "value": "label"
+<<<<<<< HEAD
+      "value": "零食商店"
+=======
+      "value": "NJUhelper"
+>>>>>>> e8b981df1b74fb86b67fda1e3e62a83a378589e1
     }
   ]
 }
