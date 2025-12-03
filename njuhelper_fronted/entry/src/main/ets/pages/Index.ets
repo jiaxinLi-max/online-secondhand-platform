@@ -1,23 +1,103 @@
+import CartPage from './CartPage';
+import HomePage from './HomePage';
+import OrdersPage from './OrdersPage';
+import ProfilePage from './ProfilePage';
+
+interface currentIndex{
+  currentIndex:number;
+}
+
 @Entry
 @Component
 struct Index {
-  @State message: string = 'Hello World';
+  @State currentIndex: number = 0;
 
   build() {
-    RelativeContainer() {
-      Text(this.message)
-        .id('HelloWorld')
-        .fontSize($r('app.float.page_text_font_size'))
-        .fontWeight(FontWeight.Bold)
-        .alignRules({
-          center: { anchor: '__container__', align: VerticalAlign.Center },
-          middle: { anchor: '__container__', align: HorizontalAlign.Center }
-        })
+    Column() {
+      // 主体内容
+      Stack() {
+        if (this.currentIndex === 0) {
+          HomePage()
+        } else if (this.currentIndex === 1) {
+          CartPage()
+        } else if (this.currentIndex === 2) {
+          OrdersPage()
+        } else if (this.currentIndex === 3) {
+          ProfilePage()
+        }
+      }
+      .layoutWeight(1)
+
+      // 底部导航栏
+      Row() {
+        // 首页
+        Column() {
+          Image($r('app.media.snackIcon'))
+            .width(28)
+            .height(28)
+          Text('首页')
+            .fontSize(14)
+            .fontColor(this.currentIndex === 0 ? Color.Blue : Color.Gray)
+        }
+        .alignItems(HorizontalAlign.Center)
         .onClick(() => {
-          this.message = 'Welcome';
+          this.currentIndex = 0;
         })
+        .layoutWeight(1)
+
+        // 购物车
+        Column() {
+          Image($r('app.media.snackIcon'))
+            .width(28)
+            .height(28)
+          Text('购物车')
+            .fontSize(14)
+            .fontColor(this.currentIndex === 1 ? Color.Blue : Color.Gray)
+        }
+        .alignItems(HorizontalAlign.Center)
+        .onClick(() => {
+          this.currentIndex = 1;
+        })
+        .layoutWeight(1)
+
+        // 订单
+        Column() {
+          Image($r('app.media.snackIcon'))
+            .width(28)
+            .height(28)
+          Text('订单')
+            .fontSize(14)
+            .fontColor(this.currentIndex === 2 ? Color.Blue : Color.Gray)
+        }
+        .alignItems(HorizontalAlign.Center)
+        .onClick(() => {
+          this.currentIndex = 2;
+        })
+        .layoutWeight(1)
+
+        // 我的
+        Column() {
+          Image($r('app.media.snackIcon'))
+            .width(28)
+            .height(28)
+          Text('我的')
+            .fontSize(14)
+            .fontColor(this.currentIndex === 3 ? Color.Blue : Color.Gray)
+        }
+        .alignItems(HorizontalAlign.Center)
+        .onClick(() => {
+          this.currentIndex = 3;
+        })
+        .layoutWeight(1)
+      }
+      .width('100%')
+      .height(60)
+      .backgroundColor(Color.White)
+      .border({ width: { top: 1 }, color: Color.Gray })
+      .alignItems(VerticalAlign.Center)
     }
-    .height('100%')
     .width('100%')
+    .height('100%')
+    .backgroundColor('#F5F5F5')
   }
 }
