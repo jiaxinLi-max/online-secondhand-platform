@@ -36,30 +36,21 @@ struct HomePage {
   }
 
   async handleAddPostClick() {
-    // 构造一个示例帖子数据。注意：userId是必填的
-    const samplePostData: PostRequest = {
-      userId: 999, // 请使用一个有效的用户ID
-      title: `新品发布 - ${new Date().toLocaleTimeString()}`,
-      price: 100.00,
-      description: '通过导航栏按钮添加的测试商品',
-      cover: ['https://s3-ap-southeast-1.amazonaws.com/media.fdmt.io/wp-content/uploads/2021/08/17150917/hongmeng-os-header-825x510-1.jpg'], // 使用示例图片URL
-      detail: '这是一个测试发布的新商品详情',
-    };
-
     try {
-      const response = await PostApi.createProduct(samplePostData);
+      // 使用 await 等待 Promise 完成或抛出错误
+      await router.pushUrl({
+        url: 'pages/PublishPage',
+        params: { operation: 'create' }
+      });
 
-      if (response.code === "200" && response.data) {
-        console.log('商品添加成功:', JSON.stringify(response.data));
-        // **关键步骤：刷新列表以显示新添加的商品**
-        await this.loadPosts();
-      } else {
-        console.error('商品添加失败:', response.msg);
-        // 实际应用中：显示 Toast 提示用户
-      }
+      console.log('跳转到商品发布页面成功');
+
     } catch (e) {
-      console.error('调用添加商品API异常:', JSON.stringify(e));
-      // 实际应用中：显示网络异常提示
+      // 【关键修正】：这里与 loadPosts 的 catch 结构一致
+      // 1. 使用 String(e) 代替 JSON.stringify(e)，避免 'any'/'unknown' 警告。
+      // 2. 移除 .then() 和 .catch() 链式调用，改为更清晰的 try...catch 结构。
+
+      console.error('路由跳转失败:', String(e));
     }
   }
 

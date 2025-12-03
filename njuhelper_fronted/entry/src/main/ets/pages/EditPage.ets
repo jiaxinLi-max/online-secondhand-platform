@@ -128,15 +128,102 @@ struct EditPage {
       // 表单区域
       Scroll() {
         Column() {
-          this.InputItem('标题', '请输入商品标题', $title, false);
-          this.InputItem('价格 (¥)', '请输入商品价格', $price, true);
-          this.InputItem('封面 URL', '请输入商品封面图片链接', $coverUrl, false);
+          // ----------------------------------------------------
+          // 1. 标题 (InputItem 替代)
+          // ----------------------------------------------------
+          Column() {
+            Text('标题').fontSize(16).fontWeight(FontWeight.Medium).margin({ bottom: 8 })
+            TextInput({ placeholder: '请输入商品标题', text: this.title })
+              .type(InputType.Normal)
+              .backgroundColor(Color.White)
+              .fontSize(16)
+              .padding(10)
+              .borderRadius(8)
+              .margin({ bottom: 20 })
+              .onChange((value: string) => {
+                this.title = value; // 使用 onChange 手动更新 @State
+              })
+          }
+          .width('100%')
 
-          this.TextAreaItem('描述', '请输入商品描述', $description);
-          this.TextAreaItem('详细信息', '请输入商品详细说明', $detail);
+          // ----------------------------------------------------
+          // 2. 价格 (InputItem 替代)
+          // ----------------------------------------------------
+          Column() {
+            Text('价格 (¥)').fontSize(16).fontWeight(FontWeight.Medium).margin({ bottom: 8 })
+            TextInput({ placeholder: '请输入商品价格', text: this.price })
+              .type(InputType.Number)
+              .backgroundColor(Color.White)
+              .fontSize(16)
+              .padding(10)
+              .borderRadius(8)
+              .margin({ bottom: 20 })
+              .onChange((value: string) => {
+                this.price = value; // 使用 onChange 手动更新 @State
+              })
+          }
+          .width('100%')
+
+          // ----------------------------------------------------
+          // 3. 封面 URL (InputItem 替代)
+          // ----------------------------------------------------
+          Column() {
+            Text('封面 URL').fontSize(16).fontWeight(FontWeight.Medium).margin({ bottom: 8 })
+            // 注意：这里我们假设封面图逻辑简化为只编辑第一张 URL
+            TextInput({ placeholder: '请输入商品封面图片链接', text: this.coverUrl })
+              .type(InputType.Normal)
+              .backgroundColor(Color.White)
+              .fontSize(16)
+              .padding(10)
+              .borderRadius(8)
+              .margin({ bottom: 20 })
+              .onChange((value: string) => {
+                this.coverUrl = value; // 使用 onChange 手动更新 @State
+              })
+          }
+          .width('100%')
+
+          // ----------------------------------------------------
+          // 4. 描述 (TextAreaItem 替代)
+          // ----------------------------------------------------
+          Column() {
+            Text('描述').fontSize(16).fontWeight(FontWeight.Medium).margin({ bottom: 8 })
+            TextArea({ placeholder: '请输入商品描述', text: this.description })
+              .backgroundColor(Color.White)
+              .fontSize(16)
+              .padding(10)
+              .borderRadius(8)
+              .height(100)
+              .margin({ bottom: 20 })
+              .onChange((value: string) => {
+                this.description = value; // 使用 onChange 手动更新 @State
+              })
+          }
+          .width('100%')
+
+          // ----------------------------------------------------
+          // 5. 详细信息 (TextAreaItem 替代)
+          // ----------------------------------------------------
+          Column() {
+            Text('详细信息').fontSize(16).fontWeight(FontWeight.Medium).margin({ bottom: 8 })
+            TextArea({ placeholder: '请输入商品详细说明', text: this.detail })
+              .backgroundColor(Color.White)
+              .fontSize(16)
+              .padding(10)
+              .borderRadius(8)
+              .height(100)
+              .margin({ bottom: 20 })
+              .onChange((value: string) => {
+                this.detail = value; // 使用 onChange 手动更新 @State
+              })
+          }
+          .width('100%')
 
           // 确保底部有足够空间
           Blank().height(30);
+
+          // 【重要】：如果您的 EditPage 有 Save 按钮，请确保它位于 Scroll 之外或在底部可见。
+
         }
         .width('100%').padding(15)
         .alignItems(HorizontalAlign.Start)
@@ -144,35 +231,5 @@ struct EditPage {
       .layoutWeight(1)
     }
     .width('100%').height('100%').backgroundColor('#F5F5F5')
-  }
-
-  // 辅助方法：生成 TextInput UI
-  @Builder InputItem(label: string, placeholder: string, text: Subscribed<string>, isNumeric: boolean) {
-    Column() {
-      Text(label).fontSize(16).fontWeight(FontWeight.Medium).margin({ bottom: 8 })
-      TextInput({ placeholder: placeholder, text: text })
-        .type(isNumeric ? InputType.Number : InputType.Normal)
-        .backgroundColor(Color.White)
-        .fontSize(16)
-        .padding(10)
-        .borderRadius(8)
-        .margin({ bottom: 20 })
-    }
-    .width('100%')
-  }
-
-  // 辅助方法：生成 TextArea UI
-  @Builder TextAreaItem(label: string, placeholder: string, text: Subscribed<string>) {
-    Column() {
-      Text(label).fontSize(16).fontWeight(FontWeight.Medium).margin({ bottom: 8 })
-      TextArea({ placeholder: placeholder, text: text })
-        .backgroundColor(Color.White)
-        .fontSize(16)
-        .padding(10)
-        .borderRadius(8)
-        .height(100)
-        .margin({ bottom: 20 })
-    }
-    .width('100%')
   }
 }
