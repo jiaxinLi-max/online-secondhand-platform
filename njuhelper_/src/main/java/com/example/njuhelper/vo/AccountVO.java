@@ -22,6 +22,7 @@ public class AccountVO {
     private String telephone;
     private String email;
     private String location;
+    private String alipayId;
     private List<Address> addressBook;
 
 
@@ -43,6 +44,7 @@ public class AccountVO {
         account.setGrade(this.grade);
         account.setScore(this.score);
         account.setAddressBook(this.addressBook);
+        account.setAlipayId(this.alipayId);
         return  account;
     }
 }

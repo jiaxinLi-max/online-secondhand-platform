@@ -27,7 +27,7 @@ struct LoginPage {
 
   // 【核心修改】IP 地址必须和你注册成功时的一致！
   // 根据你上一次成功的截图，应该是这个：
-  private readonly BASE_URL = "http://10.52.11.137:8080/api/accounts/login";
+  private readonly BASE_URL = "http://10.54.48.171:8080/api/accounts/login";
 
   build() {
     Column() {

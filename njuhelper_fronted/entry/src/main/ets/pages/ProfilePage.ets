@@ -31,7 +31,7 @@ struct ProfilePage {
   @State message: string = '';
   @State isLoading: boolean = true;
 
-  private readonly BASE_URL: string = "http://10.52.11.137:8080/api/accounts";
+  private readonly BASE_URL: string = "http://10.54.48.171:8080/api/accounts";
 
   // 获取本地存储的 token 和用户名
   private token: string = AppStorage.Get<string>('token') || '';

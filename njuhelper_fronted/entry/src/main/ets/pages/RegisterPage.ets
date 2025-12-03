@@ -14,6 +14,7 @@ class RegisterParams {
   telephone?: string = '';
   email?: string = '';
   location?: string = '';
+  alipayId?: string = '123';
 }
 
 class ServerResponse {
@@ -32,6 +33,7 @@ struct RegisterPage {
   @State confirmPassword: string = '';
   @State name: string = '';
   @State role: 'user' | 'admin' = 'user';
+  private readonly alipayId: string = '123';
 
   // 可选字段
   @State avatar: string = '';
@@ -42,7 +44,7 @@ struct RegisterPage {
   // 提示信息
   @State message: string = '';
 
-  private readonly BASE_URL: string = "http://10.52.11.137:8080/api/accounts";
+  private readonly BASE_URL: string = "http://10.54.48.171:8080/api/accounts";
 
   build() {
     Column() {
@@ -170,7 +172,7 @@ struct RegisterPage {
       fs.closeSync(file);
 
       // ⑤ 上传到你的后端（你需要有 /api/upload 接口）
-      const uploadUrl = "http://10.52.11.137:8080/api/upload"; // ← 你按你们项目修改
+      const uploadUrl = "http://10.54.48.171:8080/api/images"; // ← 你按你们项目修改
       const httpRequest = http.createHttp();
 
       const uploadRes = await httpRequest.request(uploadUrl, {
@@ -228,7 +230,8 @@ struct RegisterPage {
         avatar: this.avatar || undefined,
         email: this.email || undefined,
         telephone: this.telephone || undefined,
-        location: this.location || undefined
+        location: this.location || undefined,
+        alipayId: "123"
       };
 
       const res = await httpRequest.request(this.BASE_URL, {
