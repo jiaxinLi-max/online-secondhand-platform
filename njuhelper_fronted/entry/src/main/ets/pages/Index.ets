@@ -2,6 +2,7 @@ import CartPage from './CartPage';
 import HomePage from './HomePage';
 import OrdersPage from './OrdersPage';
 import ProfilePage from './ProfilePage';
+import MyPostsPage from './MyPostsPage'
 
 interface currentIndex{
   currentIndex:number;
@@ -23,7 +24,7 @@ struct Index {
         } else if (this.currentIndex === 2) {
           OrdersPage()
         } else if (this.currentIndex === 3) {
-          ProfilePage()
+          MyPostsPage()
 
         }else if (this.currentIndex === 4) {
           ProfilePage()
@@ -108,22 +109,37 @@ struct Index {
         // .layoutWeight(1)
 
 
-        // 我的
+
+
+        // 我的帖子 (Index 3)
+        Column() {
+          Image($r('app.media.snackIcon'))
+            .width(28)
+            .height(28)
+          Text('我的帖子')
+            .fontSize(14)
+            .fontColor(this.currentIndex === 3 ? Color.Blue : Color.Gray)
+            .fontColor(this.currentIndex === 3 ? Color.Orange : Color.Gray)
+        }
+        .alignItems(HorizontalAlign.Center)
+        .onClick(() => {
+          this.currentIndex = 3;
+        })
+        .layoutWeight(1)
+
+        // 我的 (Index 4)
         Column() {
           Image($r('app.media.snackIcon'))
             .width(28)
             .height(28)
           Text('我的')
             .fontSize(14)
-
-            .fontColor(this.currentIndex === 3 ? Color.Blue : Color.Gray)
-
-            .fontColor(this.currentIndex === 3 ? Color.Orange : Color.Gray)
-
+            .fontColor(this.currentIndex === 4 ? Color.Blue : Color.Gray)
+            .fontColor(this.currentIndex === 4 ? Color.Orange : Color.Gray)
         }
         .alignItems(HorizontalAlign.Center)
         .onClick(() => {
-          this.currentIndex = 3;
+          this.currentIndex = 4;
         })
         .layoutWeight(1)
       }
