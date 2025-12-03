@@ -24,6 +24,11 @@ struct Index {
           OrdersPage()
         } else if (this.currentIndex === 3) {
           ProfilePage()
+<<<<<<< HEAD
+=======
+        }else if (this.currentIndex === 4) {
+          ProfilePage()
+>>>>>>> e8b981df1b74fb86b67fda1e3e62a83a378589e1
         }
       }
       .layoutWeight(1)
@@ -37,7 +42,11 @@ struct Index {
             .height(28)
           Text('首页')
             .fontSize(14)
+<<<<<<< HEAD
             .fontColor(this.currentIndex === 0 ? Color.Blue : Color.Gray)
+=======
+            .fontColor(this.currentIndex === 0 ? Color.Orange : Color.Gray)
+>>>>>>> e8b981df1b74fb86b67fda1e3e62a83a378589e1
         }
         .alignItems(HorizontalAlign.Center)
         .onClick(() => {
@@ -52,7 +61,11 @@ struct Index {
             .height(28)
           Text('购物车')
             .fontSize(14)
+<<<<<<< HEAD
             .fontColor(this.currentIndex === 1 ? Color.Blue : Color.Gray)
+=======
+            .fontColor(this.currentIndex === 1 ? Color.Orange : Color.Gray)
+>>>>>>> e8b981df1b74fb86b67fda1e3e62a83a378589e1
         }
         .alignItems(HorizontalAlign.Center)
         .onClick(() => {
@@ -67,7 +80,11 @@ struct Index {
             .height(28)
           Text('订单')
             .fontSize(14)
+<<<<<<< HEAD
             .fontColor(this.currentIndex === 2 ? Color.Blue : Color.Gray)
+=======
+            .fontColor(this.currentIndex === 2 ? Color.Orange : Color.Gray)
+>>>>>>> e8b981df1b74fb86b67fda1e3e62a83a378589e1
         }
         .alignItems(HorizontalAlign.Center)
         .onClick(() => {
@@ -75,6 +92,24 @@ struct Index {
         })
         .layoutWeight(1)
 
+<<<<<<< HEAD
+=======
+        // 消息
+        // Column() {
+        //   Image($r('app.media.snackIcon'))
+        //     .width(28)
+        //     .height(28)
+        //   Text('消息')
+        //     .fontSize(14)
+        //     .fontColor(this.currentIndex === 4 ? Color.Orange : Color.Gray)
+        // }
+        // .alignItems(HorizontalAlign.Center)
+        // .onClick(() => {
+        //   this.currentIndex = 4;
+        // })
+        // .layoutWeight(1)
+
+>>>>>>> e8b981df1b74fb86b67fda1e3e62a83a378589e1
         // 我的
         Column() {
           Image($r('app.media.snackIcon'))
@@ -82,7 +117,11 @@ struct Index {
             .height(28)
           Text('我的')
             .fontSize(14)
+<<<<<<< HEAD
             .fontColor(this.currentIndex === 3 ? Color.Blue : Color.Gray)
+=======
+            .fontColor(this.currentIndex === 3 ? Color.Orange : Color.Gray)
+>>>>>>> e8b981df1b74fb86b67fda1e3e62a83a378589e1
         }
         .alignItems(HorizontalAlign.Center)
         .onClick(() => {

@@ -1,12 +1,12 @@
 import { orders, Order, OrderItem } from '../common/Data';
-
+@Entry
 @Component
 struct OrdersPage {
   build() {
     Column() {
       // 顶部栏
       Row() {
-        Text('全部订单')
+        Text('订单')
           .fontSize(25)
           .fontWeight(FontWeight.Bold)
           .fontColor(Color.White)
@@ -16,6 +16,10 @@ struct OrdersPage {
       .backgroundColor('#f6dd84')
       .alignItems(VerticalAlign.Center)
       .padding({ left: 15 })
+
+
+
+
 
       // 订单列表
       if (orders.length === 0) {

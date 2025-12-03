@@ -1,4 +1,5 @@
 import router from '@ohos.router';
+<<<<<<< HEAD
 import http from '@ohos.net.http';
 import promptAction from '@ohos.promptAction';
 
@@ -20,6 +21,9 @@ class ServerResponse {
   data: UserInfo | null = null;
 }
 
+=======
+//导入路由模块 @ohos.router，用于实现页面之间的跳转。在用户点击 “退出登录” 按钮时，将使用该模块跳转到登录页面。
+>>>>>>> e8b981df1b74fb86b67fda1e3e62a83a378589e1
 @Entry
 @Component
 struct ProfilePage {

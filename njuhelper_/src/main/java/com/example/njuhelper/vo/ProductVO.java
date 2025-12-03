@@ -13,6 +13,7 @@ import java.util.List;
 @NoArgsConstructor
 public class ProductVO {
     private Integer id;          // 商品ID
+    private Integer userId;//关联用户id
     private String title;       // 商品名称
     private BigDecimal price;   // 商品价格
     private String description; // 商品描述
@@ -23,6 +24,7 @@ public class ProductVO {
     public Product toPO() {
         Product product = new Product();
         product.setId(this.id);
+        product.setUserId(this.userId);
         product.setPrice(this.price);
         product.setDetail(this.detail);
         product.setTitle(this.title);
