@@ -23,7 +23,8 @@ struct DetailPage {
   // 2. 存储帖子详情数据
   @State postDetail: Post | null = null;
 
-  @State currentUserId: number = 1;
+  @State currentUserId: number = 0;
+  @State currentUsername: string = '';
 
   // 3. 存储加载状态和错误信息
   @State isLoading: boolean = true;
@@ -199,7 +200,6 @@ struct DetailPage {
   }
 
   build() {
-
     Column() {
       this.DetailNavBar(); // 顶部导航栏
 
@@ -212,13 +212,96 @@ struct DetailPage {
 
       } else if (this.errorMessage) {
         // 错误状态
-        // ... (错误 UI) ...
+        Column() {
+          Text('加载失败：' + this.errorMessage).fontColor(Color.Red).fontSize(18)
+          Button('返回').margin({ top: 20 }).onClick(() => router.back())
+        }
+        .width('100%').height('100%').justifyContent(FlexAlign.Center)
 
       } else if (this.postDetail) {
 
         // 详情展示区域
         Scroll() {
-          // ... 详情内容 ...
+          Column() {
+            // -----------------------------------------------------------------
+            // 1. 【轮播图/封面图区域】
+            // -----------------------------------------------------------------
+            if (this.postDetail.cover && this.postDetail.cover.length > 0) {
+              Swiper() {
+                ForEach(this.postDetail.cover, (url: string) => {
+                  Image(url) // 假设 URL 是有效的
+                    .width('100%')
+                    .aspectRatio(1) // 保持 1:1 比例
+                    .objectFit(ImageFit.Cover)
+                }, (url: string) => url)
+              }
+              .width('100%').height(360) // 固定高度
+              .indicator(true)
+              .autoPlay(true)
+            } else {
+              // 无图时的占位符
+              Text('（无封面图片）')
+                .width('100%').height(200)
+                .backgroundColor(Color.Gray).fontColor(Color.White)
+                .textAlign(TextAlign.Center).lineHeight(200)
+            }
+
+            // -----------------------------------------------------------------
+            // 2. 【核心信息区域：价格和标题】
+            // -----------------------------------------------------------------
+            Column() {
+              // 价格
+              Text(`¥ ${this.postDetail.price.toFixed(2)}`)
+                .fontSize(36).fontWeight(FontWeight.Bold)
+                .fontColor(Color.Red)
+                .margin({ bottom: 10 })
+
+              // 标题
+              Text(this.postDetail.title)
+                .fontSize(24).fontWeight(FontWeight.Medium)
+                .maxLines(2).textOverflow({ overflow: TextOverflow.Ellipsis })
+                .margin({ bottom: 15 })
+
+              // 描述
+              Text(this.postDetail.description)
+                .fontSize(16).fontColor(Color.Gray)
+                .margin({ bottom: 20 })
+            }
+            .width('100%').padding(15)
+            .backgroundColor(Color.White).alignItems(HorizontalAlign.Start)
+            .margin({ bottom: 10 }) // 分隔
+
+            // -----------------------------------------------------------------
+            // 3. 【详细说明区域】
+            // -----------------------------------------------------------------
+            Column() {
+              Text('详细信息')
+                .fontSize(20).fontWeight(FontWeight.Medium)
+                .margin({ bottom: 10 })
+
+              Text(this.postDetail.detail)
+                .fontSize(16).lineHeight(24)
+                .fontColor(Color.Black)
+                .margin({ bottom: 10 })
+
+              // 修正后的代码：使用 userId 代替 user.username
+              Text(`卖家 ID：${this.postDetail.userId}`)
+                .fontSize(14).fontColor(Color.Blue)
+                .margin({ top: 15 })
+
+              // (可选) 如果需要显示当前用户是否是卖家
+              if (this.postDetail.userId === this.currentUserId) {
+                Text(`您是本商品的卖家（${this.currentUsername}）`)
+                  .fontSize(14).fontColor(Color.Green)
+                  .margin({ top: 5 })
+              }
+            }
+            .width('100%').padding(15)
+            .backgroundColor(Color.White).alignItems(HorizontalAlign.Start)
+            .margin({ bottom: 100 }) // 确保底部有足够空间，不被操作栏遮挡
+
+          } // End of inner Column
+          .width('100%')
         }
         .layoutWeight(1) // 占据剩余空间
 

@@ -64,15 +64,22 @@ struct PublishPage {
       const response: ApiResponse<UserInfo> = await UserApi.getUserDetail(username);
 
       if (response.code === "200" && response.data && response.data.id) {
-        // 成功获取到包含 id 的用户信息
         this.currentUserId = response.data.id;
-        console.log(`用户 ID ${this.currentUserId} 加载成功。`);
+        // 成功，保持状态
       } else {
+        // API 返回失败（例如用户不存在，Token过期）
         prompt.showToast({ message: response.msg || '获取用户ID失败，请重新登录' });
+        // 清除凭证并跳转
+        AppStorage.Delete('currentUsername');
+        // 可选：AppStorage.Delete('token');
+        router.replaceUrl({ url: 'pages/LoginPage' }); // 使用 replaceUrl 避免回退
       }
     } catch (e) {
       console.error('获取用户ID API异常:', String(e));
       prompt.showToast({ message: '网络异常，无法验证用户信息' });
+      // 网络异常，清除状态并跳转
+      AppStorage.Delete('currentUsername');
+      router.replaceUrl({ url: 'pages/LoginPage' });
     } finally {
       this.isLoadingUser = false;
     }
@@ -86,9 +93,6 @@ struct PublishPage {
       prompt.showToast({ message: '用户信息未加载，请稍候或重新登录' });
       return;
     }
-
-    // ... (其他校验和逻辑保持不变) ...
-    // ... (price 校验和转换保持不变) ...
 
     if (this.isPublishing) return;
     this.isPublishing = true;
