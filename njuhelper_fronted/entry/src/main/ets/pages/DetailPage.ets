@@ -1,10 +1,16 @@
 import router from '@ohos.router';
+import prompt from '@ohos.prompt';
 import { PostApi } from '../api/PostApi'; // 导入 PostApi 和 Post 模型
 import { ApiResponse } from '../model/Response'; // 假设您有 ApiResponse 模型
 import { Post } from '../model/Post'
 
 interface RouteParams {
   postId: string | number;
+}
+
+interface EditPageParams {
+  postId: string;
+  initialPostData: Post;
 }
 @Entry
 @Component
@@ -129,28 +135,38 @@ struct DetailPage {
   }
 
   handleEditPost() {
-    // 1. 安全检查，确保帖子数据已加载
     if (!this.postDetail) {
-      console.warn("帖子数据未加载，无法进入编辑页面。");
+      prompt.showToast({ message: "帖子数据未加载，请稍后重试" });
+      console.warn("handleEditPost: 帖子数据未加载，无法进入编辑页面。");
       return;
     }
 
-    // 2. 使用 router.pushUrl 跳转到编辑页面
-    router.pushUrl({
-      // 【请注意】您需要创建这个文件：entry/src/main/ets/pages/EditPage.ets
-      url: 'pages/EditPage',
-      params: {
-        // 传递 postId 和完整的帖子数据，方便编辑页面初始化表单
-        postId: this.postId,
-        initialPostData: this.postDetail
-      }
-    })
-      .then(() => {
-        console.log(`成功跳转到 EditPage，Post ID: ${this.postId}`);
+    const paramsToPass: EditPageParams = {
+      postId: this.postId,
+      // 强制序列化以确保安全传递
+      initialPostData: JSON.parse(JSON.stringify(this.postDetail))
+    };
+
+    try {
+      router.pushUrl({
+        url: 'pages/EditPage',
+        params: paramsToPass
       })
-      .catch(error => {
-        console.error(`跳转 EditPage 失败: ${JSON.stringify(error)}`);
-      });
+        .then(() => {
+          console.log(`handleEditPost: 成功跳转到 EditPage，Post ID: ${this.postId}`);
+        })
+        // 关键修正：在 catch 块中显式处理 error 变量的类型
+        .catch((e: Error) => { // 显式声明 e 的类型为 Error
+          prompt.showToast({ message: '跳转编辑页面失败，请检查配置' });
+          // 使用 e.message 或将其转换为字符串进行日志记录
+          console.error(`handleEditPost: 跳转 EditPage 失败，错误信息: ${e.message}`);
+        });
+    } catch (e) {
+      prompt.showToast({ message: '路由调用异常' });
+      // 对同步抛出的异常也进行类型断言或转字符串
+      const errorMessage = (e instanceof Error) ? e.message : String(e);
+      console.error(`handleEditPost: 路由调用异常: ${errorMessage}`);
+    }
   }
 
   // 顶部导航栏，带返回按钮
@@ -177,9 +193,12 @@ struct DetailPage {
     .backgroundColor(Color.White)
   }
 
+  private get isCreator(): boolean {
+    // 这里使用 return 语句
+    return this.postDetail !== null && this.postDetail.userId === this.currentUserId;
+  }
+
   build() {
-    // ✅ 【修正位置】：将变量声明放在 build() 方法的开头，在任何组件之前。
-    const isCreator = this.postDetail && this.postDetail.userId === this.currentUserId;
 
     Column() {
       this.DetailNavBar(); // 顶部导航栏
@@ -206,7 +225,7 @@ struct DetailPage {
         // --- 底部操作栏 ---
         Row() {
           // ✅ 【正确位置】：在这里只使用 if 语句来控制 UI 渲染
-          if (isCreator) {
+          if (this.isCreator) {
             // 当前用户是创建者：显示修改和删除按钮
             Button('修改')
               .layoutWeight(1)

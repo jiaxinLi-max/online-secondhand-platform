@@ -19,6 +19,9 @@ struct PublishPage {
   // 存储从 API 获取的真实用户ID
   @State currentUserId: number | null = null;
   @State currentUsername: string = '';
+  //
+  // @State currentUserId: number | null = 1;
+  // @State currentUsername: string = 'debug_user';
 
   // 表单输入绑定
   @State title: string = '';
@@ -30,6 +33,9 @@ struct PublishPage {
   // 页面状态
   @State isLoadingUser: boolean = true;
   @State isPublishing: boolean = false;
+
+  // @State isLoadingUser: boolean = false;
+  // @State isPublishing: boolean = false;
 
   // -----------------------
   // 2. 生命周期：获取用户ID
@@ -43,8 +49,7 @@ struct PublishPage {
       this.fetchUserId(storedUsername);
     } else {
       prompt.showToast({ message: '请先登录才能发布商品！' });
-      // 引导用户跳转到登录页 (假设您的登录页是 pages/LoginPage)
-      // router.pushUrl({ url: 'pages/LoginPage' });
+      router.pushUrl({ url: 'pages/LoginPage' });
       this.isLoadingUser = false;
     }
   }

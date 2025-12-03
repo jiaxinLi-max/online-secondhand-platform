@@ -1,6 +1,6 @@
 import router from '@ohos.router';
 //导入路由模块 @ohos.router，用于实现页面之间的跳转。在用户点击 “退出登录” 按钮时，将使用该模块跳转到登录页面。
-
+@Entry
 @Component
 //@Component 作为装饰器，将 ProfilePage 标记为一个组件。
 struct ProfilePage {
