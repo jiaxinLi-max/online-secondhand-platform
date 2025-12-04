@@ -20,7 +20,7 @@ struct MyPostsPage {
   @State isLoading: boolean = true;
   @State errorMessage: string = '';
 
-  private readonly BASE_IP: string = "http://10.54.52.62:8080";
+  private readonly BASE_IP: string = "http://172.24.0.1:8080";
   // 【新接口应用】：获取当前用户发布的帖子列表
   private readonly MY_POSTS_URL: string = `${this.BASE_IP}/api/products/my`;
 

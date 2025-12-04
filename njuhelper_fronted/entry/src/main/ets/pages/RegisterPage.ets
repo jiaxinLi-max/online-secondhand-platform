@@ -14,7 +14,7 @@ class RegisterParams {
   telephone?: string = '';
   email?: string = '';
   location?: string = '';
-  alipayId?: string = '123';
+  alipayId?: string = '2088722065042473';
 }
 
 class ServerResponse {
@@ -33,7 +33,7 @@ struct RegisterPage {
   @State confirmPassword: string = '';
   @State name: string = '';
   @State role: 'user' | 'admin' = 'user';
-  private readonly alipayId: string = '123';
+  private readonly alipayId: string = '2088722065042473';
 
   // 可选字段
   @State avatar: string = '';
@@ -44,7 +44,7 @@ struct RegisterPage {
   // 提示信息
   @State message: string = '';
 
-  private readonly BASE_URL: string = "http://10.54.52.62:8080/api/accounts";
+  private readonly BASE_URL: string = "http://172.24.0.1:8080/api/accounts";
 
   build() {
     Column() {
@@ -231,7 +231,7 @@ struct RegisterPage {
         email: this.email || undefined,
         telephone: this.telephone || undefined,
         location: this.location || undefined,
-        alipayId: "123"
+        alipayId: "2088722065042473"
       };
 
       const res = await httpRequest.request(this.BASE_URL, {

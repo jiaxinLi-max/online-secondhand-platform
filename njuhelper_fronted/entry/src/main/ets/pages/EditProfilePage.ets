@@ -46,7 +46,7 @@ struct EditProfilePage {
   @State message: string = '';
   @State isLoading: boolean = false;
 
-  private readonly BASE_URL: string = "http://10.54.52.62:8080/api/accounts";
+  private readonly BASE_URL: string = "http://172.24.0.1:8080/api/accounts";
   private token: string = '';
   private currentUsername: string = '';
   private originalUserInfo: UserInfo | null = null;

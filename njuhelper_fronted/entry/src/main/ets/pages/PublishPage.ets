@@ -342,7 +342,7 @@ struct PublishPage {
   @State uploadMessage: string = '';
 
   // 【新增】基地址和 API 路径
-  private readonly BASE_IP = "http://10.54.52.62:8080";
+  private readonly BASE_IP = "http://172.24.0.1:8080";
   private readonly USER_DETAIL_URL = `${this.BASE_IP}/api/accounts`;// 假设这个接口需要 username
   private readonly CREATE_POST_URL: string = `${this.BASE_IP}/api/products`;
 
