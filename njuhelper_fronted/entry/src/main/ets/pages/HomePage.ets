@@ -22,7 +22,7 @@ struct HomePage {
 
   @State token: string = AppStorage.Get<string>('token') || '';
 
-  private readonly BASE_IP: string = "http://172.24.0.1:8080";
+  private readonly BASE_IP: string = "http://10.54.52.62:8080";
   private readonly GET_PRODUCTS_URL: string = `${this.BASE_IP}/api/products`;
 
   aboutToAppear() {

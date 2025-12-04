@@ -3,11 +3,6 @@ import HomePage from './HomePage';
 import OrdersPage from './OrdersPage';
 import ProfilePage from './ProfilePage';
 import MyPostsPage from './MyPostsPage'
-
-interface currentIndex{
-  currentIndex:number;
-}
-
 @Entry
 @Component
 struct Index {
