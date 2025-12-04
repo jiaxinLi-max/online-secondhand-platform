@@ -33,7 +33,7 @@ struct RegisterPage {
   @State confirmPassword: string = '';
   @State name: string = '';
   @State role: 'user' | 'admin' = 'user';
-  private readonly alipayId: string = '123';
+  private readonly alipayId: string = '2021000148602417';
 
   // 可选字段
   @State avatar: string = '';
@@ -231,7 +231,7 @@ struct RegisterPage {
         email: this.email || undefined,
         telephone: this.telephone || undefined,
         location: this.location || undefined,
-        alipayId: "123"
+        alipayId: "2021000148602417"
       };
 
       const res = await httpRequest.request(this.BASE_URL, {
