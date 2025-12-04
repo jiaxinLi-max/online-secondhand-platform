@@ -44,7 +44,7 @@ struct RegisterPage {
   // 提示信息
   @State message: string = '';
 
-  private readonly BASE_URL: string = "http://10.54.48.171:8080/api/accounts";
+  private readonly BASE_URL: string = "http://10.54.52.62:8080/api/accounts";
 
   build() {
     Column() {
