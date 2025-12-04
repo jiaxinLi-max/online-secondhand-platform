@@ -19,4 +19,6 @@ public interface ProductService {
     String updateStock(String productId, StockpileVO stockpileVO);
 
     StockpileVO getStock(String id);
+
+    List<ProductVO> getAllMyProductInfo(String userId);
 }

@@ -33,6 +33,14 @@ public class ProductController {
     }
 
     /**
+     * 获取某一个用户的商品
+     */
+    @GetMapping("my/{userId}")
+    public Response<List<ProductVO>>getAllMyProductInfo(@PathVariable String userId){
+        return Response.buildSuccess(productService.getAllMyProductInfo(userId));
+    }
+
+    /**
      * 更新商品信息
      */
     @PutMapping
