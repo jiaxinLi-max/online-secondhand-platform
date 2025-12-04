@@ -1,7 +1,9 @@
 package com.example.njuhelper.service.serviceImpl;
 
+import com.example.njuhelper.po.Account;
 import com.example.njuhelper.po.Product;
 import com.example.njuhelper.po.Stockpile;
+import com.example.njuhelper.repository.AccountRepository;
 import com.example.njuhelper.repository.ProductRepository;
 import com.example.njuhelper.repository.StockpileRepository;
 import com.example.njuhelper.service.ProductService;
@@ -23,6 +25,9 @@ public class ProductServiceImpl implements ProductService {
 
     @Autowired
     StockpileRepository stockpileRepository;
+
+    @Autowired
+    AccountRepository accountRepository;
 
 
     //获取商品列表
@@ -46,6 +51,24 @@ public class ProductServiceImpl implements ProductService {
         } catch (NumberFormatException e) {
             System.out.println("Invalid ID format: " + id);  // 打印错误的 ID 格式
             throw TomatoMallException.invalidProductId();
+        }
+    }
+
+    //获取某一个用户的商品信息
+    @Override
+    public List<ProductVO> getAllMyProductInfo(String userId){
+        try {
+
+            Integer id = Integer.valueOf(userId);  // 把String类型的id转为Integer
+            System.out.println(userId);  // 打印错误的 ID 格式
+            Account user=accountRepository.findById(id).orElse(null);
+            if (user == null) {
+                throw TomatoMallException.userNotExist();
+            }
+            return productRepository.findByUserId(id).stream().map(Product::toVO).collect(Collectors.toList());
+        } catch (NumberFormatException e) {
+            System.out.println("Invalid ID format: " + userId);  // 打印错误的 ID 格式
+            throw TomatoMallException.invalidUserId();
         }
     }
 

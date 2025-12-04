@@ -2,11 +2,7 @@ import CartPage from './CartPage';
 import HomePage from './HomePage';
 import OrdersPage from './OrdersPage';
 import ProfilePage from './ProfilePage';
-
-interface currentIndex{
-  currentIndex:number;
-}
-
+import MyPostsPage from './MyPostsPage'
 @Entry
 @Component
 struct Index {
@@ -23,9 +19,11 @@ struct Index {
         } else if (this.currentIndex === 2) {
           OrdersPage()
         } else if (this.currentIndex === 3) {
-          ProfilePage()
+          MyPostsPage()
+
         }else if (this.currentIndex === 4) {
           ProfilePage()
+
         }
       }
       .layoutWeight(1)
@@ -39,7 +37,11 @@ struct Index {
             .height(28)
           Text('首页')
             .fontSize(14)
+
+            .fontColor(this.currentIndex === 0 ? Color.Blue : Color.Gray)
+
             .fontColor(this.currentIndex === 0 ? Color.Orange : Color.Gray)
+
         }
         .alignItems(HorizontalAlign.Center)
         .onClick(() => {
@@ -54,7 +56,11 @@ struct Index {
             .height(28)
           Text('购物车')
             .fontSize(14)
+
+            .fontColor(this.currentIndex === 1 ? Color.Blue : Color.Gray)
+
             .fontColor(this.currentIndex === 1 ? Color.Orange : Color.Gray)
+
         }
         .alignItems(HorizontalAlign.Center)
         .onClick(() => {
@@ -69,13 +75,18 @@ struct Index {
             .height(28)
           Text('订单')
             .fontSize(14)
+
+            .fontColor(this.currentIndex === 2 ? Color.Blue : Color.Gray)
+
             .fontColor(this.currentIndex === 2 ? Color.Orange : Color.Gray)
+
         }
         .alignItems(HorizontalAlign.Center)
         .onClick(() => {
           this.currentIndex = 2;
         })
         .layoutWeight(1)
+
 
         // 消息
         // Column() {
@@ -92,18 +103,38 @@ struct Index {
         // })
         // .layoutWeight(1)
 
-        // 我的
+
+
+
+        // 我的帖子 (Index 3)
+        Column() {
+          Image($r('app.media.snackIcon'))
+            .width(28)
+            .height(28)
+          Text('我的帖子')
+            .fontSize(14)
+            .fontColor(this.currentIndex === 3 ? Color.Blue : Color.Gray)
+            .fontColor(this.currentIndex === 3 ? Color.Orange : Color.Gray)
+        }
+        .alignItems(HorizontalAlign.Center)
+        .onClick(() => {
+          this.currentIndex = 3;
+        })
+        .layoutWeight(1)
+
+        // 我的 (Index 4)
         Column() {
           Image($r('app.media.snackIcon'))
             .width(28)
             .height(28)
           Text('我的')
             .fontSize(14)
-            .fontColor(this.currentIndex === 3 ? Color.Orange : Color.Gray)
+            .fontColor(this.currentIndex === 4 ? Color.Blue : Color.Gray)
+            .fontColor(this.currentIndex === 4 ? Color.Orange : Color.Gray)
         }
         .alignItems(HorizontalAlign.Center)
         .onClick(() => {
-          this.currentIndex = 3;
+          this.currentIndex = 4;
         })
         .layoutWeight(1)
       }

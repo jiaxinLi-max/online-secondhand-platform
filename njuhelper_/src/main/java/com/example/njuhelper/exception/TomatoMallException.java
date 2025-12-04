@@ -30,5 +30,8 @@ public class TomatoMallException extends RuntimeException {
 
   public static TomatoMallException titleAlreadyExist(){return new TomatoMallException("该商品名已经存在","000");}
 
+  public static TomatoMallException fileUploadFail(){return new TomatoMallException("文件上传错误","000");}
+
+  public static TomatoMallException invalidUserId(){return new TomatoMallException("无效的用户id","400");}
 
 }

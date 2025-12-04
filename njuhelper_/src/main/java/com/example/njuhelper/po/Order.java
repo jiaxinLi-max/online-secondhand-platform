@@ -47,11 +47,7 @@ public class Order {
     @Column(name = "total_amount", nullable = false, precision = 10, scale = 2)
     private BigDecimal totalAmount;
 
-    @ElementCollection
-    @CollectionTable(
-            name = "order_address",
-            joinColumns = @JoinColumn(name = "order_id")
-    )
+    @Embedded
     private Address address;
 
     @Basic
@@ -86,9 +82,6 @@ public class Order {
     /** 转账完成时间 */
     @Column(name = "transfer_time")
     private Timestamp transferTime;
-
-    @Autowired
-    AccountRepository accountRepository;
 
     public OrderVO toVO(){
         OrderVO orderVO = new OrderVO();

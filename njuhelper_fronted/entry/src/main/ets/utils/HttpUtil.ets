@@ -1,7 +1,7 @@
 import http from '@ohos.net.http';
 
 // 替换为你后端的实际IP
-const BASE_URL = "http://192.168.1.100:8080";
+const BASE_URL = "http://10.52.11.137";
 
 export class HttpUtil {
 
@@ -9,7 +9,8 @@ export class HttpUtil {
   static async request<T>(
     url: string,
     method: http.RequestMethod,
-    data?: Object
+    data?: Object,
+    extraHeaders?: Record<string, string>
   ): Promise<T> {
 
     const httpRequest = http.createHttp();

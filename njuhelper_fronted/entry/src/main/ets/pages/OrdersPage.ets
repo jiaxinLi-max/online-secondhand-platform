@@ -1,5 +1,5 @@
 import { orders, Order, OrderItem } from '../common/Data';
-
+@Entry
 @Component
 struct OrdersPage {
   build() {

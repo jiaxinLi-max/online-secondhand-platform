@@ -49,6 +49,7 @@ export struct BottomNavBar {
       }
       .alignItems(HorizontalAlign.Center)
       .onClick(() => {
+        console.info("点击我的按钮了");
         this.activeIndex = 2;
         router.replaceUrl({ url: 'pages/ProfilePage' });
       })
