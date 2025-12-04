@@ -36,7 +36,7 @@ public class Account {
     private String avatar;
 
     @Basic
-    @Column(name = "alipayId",nullable = false)  //数据库  下划线
+    @Column(name = "alipayId")  //数据库  下划线
     private String alipayId;
 
     @Basic
@@ -87,6 +87,7 @@ public class Account {
         accountVO.setScore(this.score);
         accountVO.setGrade(this.grade);
         accountVO.setAddressBook(this.addressBook);
+        accountVO.setAlipayId(this.alipayId);
         return  accountVO;
     }
 }

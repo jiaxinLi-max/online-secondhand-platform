@@ -8,6 +8,7 @@ export class UserInfo {
   email?: string = "";
   location?: string = "";
   password?: string = ""; // 注册/登录用
+  alipayId?: string = ""; // 注册/登录用
 }
 export class UserInfoRequest {
   id?: number = 0;
@@ -19,6 +20,7 @@ export class UserInfoRequest {
   email?: string = "";
   location?: string = "";
   password?: string = ""; // 注册/登录用
+  alipayId?: string = ""; // 注册/登录用
 }
 export class LoginDTO {
   username: string = "";

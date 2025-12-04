@@ -1,55 +1,100 @@
 import router from '@ohos.router';
-import { categories, snacks, cartItems, Snack, CartItem, Category } from '../common/Data';
 import {PostApi} from '../api/PostApi'
 import {UserApi} from '../api/UserApi'
 import { Post, PostRequest } from '../model/Post';
+import promptAction from '@ohos.promptAction';
+import http from '@ohos.net.http';
+
+class ServerResponse<T> {
+  code: string | number = "";
+  msg: string | null = null;
+  data: T | null = null;
+  success: boolean = false;
+}
 
 @Entry
 @Component
 struct HomePage {
   @State selectedCategory: number = 0;
   @State searchText: string = '';
-  // @State currentSnacks: Snack[] = [];
 
   @State posts: Post[] = [];
+
+  @State token: string = AppStorage.Get<string>('token') || '';
+
+  private readonly BASE_IP: string = "http://10.54.52.62:8080";
+  private readonly GET_PRODUCTS_URL: string = `${this.BASE_IP}/api/products`;
 
   aboutToAppear() {
     this.loadPosts();
   }
 
   async loadPosts() {
+
+    this.token = AppStorage.Get<string>('token') || '';
+
+    // 如果后端强制要求登录才能看首页，但当前未登录，则给出提示并阻止请求
+    if (!this.token) {
+      promptAction.showToast({ message: '浏览商品列表需要登录，请先登录' });
+      // 可选： router.replaceUrl({ url: 'pages/LoginPage' });
+      return;
+    }
+
+
+    let httpRequest = http.createHttp();
+
     try {
-      const response = await PostApi.getProductList();
+      // 1. 发送 GET 请求到正确的 URL
+      const res = await httpRequest.request(this.GET_PRODUCTS_URL, {
+        method: http.RequestMethod.GET,
+        // 【关键修改】：加入 Token 请求头
+        header: {
+          'token': this.token // 使用后端要求的 'token' 头部
+          // 或使用标准的 'Authorization': `Bearer ${this.token}` (如果后端适配标准)
+        },
+        expectDataType: http.HttpDataType.STRING,
+        connectTimeout: 5000,
+        readTimeout: 5000,
+      });
 
-      if (response.code === "200" && response.data) {
+      httpRequest.destroy();
 
-        this.posts = response.data;
-        console.log(`成功加载 ${this.posts.length} 条帖子。`);
+      // 2. 检查 HTTP 响应码
+      if (res.responseCode === 200) {
+        // 使用泛型 ServerResponse<Post[]> 进行类型断言
+        const response = JSON.parse(res.result.toString()) as ServerResponse<Post[]>;
+
+        // 3. 检查后端业务状态码
+        if (response.code == 200 || response.code == "200" && response.data) {
+          this.posts = response.data!;
+          console.log(`成功加载 ${this.posts.length} 条帖子。`);
+          promptAction.showToast({ message: `加载成功，共 ${this.posts.length} 条` });
+        } else {
+          // 业务逻辑失败
+          console.error('加载帖子失败:', response.code, response.msg);
+          promptAction.showToast({ message: response.msg ?? '加载商品列表失败' });
+        }
       } else {
-        // 打印实际的错误码和信息
-        console.error('加载帖子失败:', response.code, response.msg);
-        // 可以在这里添加 Toast 提示用户加载失败
+        // HTTP 协议错误
+        console.error(`加载帖子 HTTP 错误: ${res.responseCode}`);
+        promptAction.showToast({ message: `服务器错误：${res.responseCode}` });
       }
+
     } catch (e) {
-      console.error('API 请求异常:', JSON.stringify(e));
+      httpRequest.destroy();
+      console.error('API 请求异常:', String(e));
+      promptAction.showToast({ message: '网络请求失败或超时' });
     }
   }
 
   async handleAddPostClick() {
     try {
-      // 使用 await 等待 Promise 完成或抛出错误
       await router.pushUrl({
         url: 'pages/PublishPage',
         params: { operation: 'create' }
       });
-
       console.log('跳转到商品发布页面成功');
-
     } catch (e) {
-      // 【关键修正】：这里与 loadPosts 的 catch 结构一致
-      // 1. 使用 String(e) 代替 JSON.stringify(e)，避免 'any'/'unknown' 警告。
-      // 2. 移除 .then() 和 .catch() 链式调用，改为更清晰的 try...catch 结构。
-
       console.error('路由跳转失败:', String(e));
     }
   }
