@@ -44,7 +44,7 @@ struct RegisterPage {
   // 提示信息
   @State message: string = '';
 
-  private readonly BASE_URL: string = "http://10.54.52.62:8080/api/accounts";
+  private readonly BASE_URL: string = "http://localhost:8080/api/accounts";
 
   build() {
     Column() {
@@ -172,7 +172,7 @@ struct RegisterPage {
       fs.closeSync(file);
 
       // ⑤ 上传到你的后端（你需要有 /api/upload 接口）
-      const uploadUrl = "http://10.54.48.171:8080/api/images"; // ← 你按你们项目修改
+      const uploadUrl = "http://localhost:8080/api/images"; // ← 你按你们项目修改
       const httpRequest = http.createHttp();
 
       const uploadRes = await httpRequest.request(uploadUrl, {

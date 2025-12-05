@@ -14,8 +14,8 @@ struct Index {
       Stack() {
         if (this.currentIndex === 0) {
           HomePage()
-        } else if (this.currentIndex === 1) {
-          CartPage()
+        // } else if (this.currentIndex === 1) {
+        //   CartPage()
         } else if (this.currentIndex === 2) {
           OrdersPage()
         } else if (this.currentIndex === 3) {
@@ -50,23 +50,23 @@ struct Index {
         .layoutWeight(1)
 
         // 购物车
-        Column() {
-          Image($r('app.media.snackIcon'))
-            .width(28)
-            .height(28)
-          Text('购物车')
-            .fontSize(14)
-
-            .fontColor(this.currentIndex === 1 ? Color.Blue : Color.Gray)
-
-            .fontColor(this.currentIndex === 1 ? Color.Orange : Color.Gray)
-
-        }
-        .alignItems(HorizontalAlign.Center)
-        .onClick(() => {
-          this.currentIndex = 1;
-        })
-        .layoutWeight(1)
+        // Column() {
+        //   Image($r('app.media.snackIcon'))
+        //     .width(28)
+        //     .height(28)
+        //   Text('消息')
+        //     .fontSize(14)
+        //
+        //     .fontColor(this.currentIndex === 1 ? Color.Blue : Color.Gray)
+        //
+        //     .fontColor(this.currentIndex === 1 ? Color.Orange : Color.Gray)
+        //
+        // }
+        // .alignItems(HorizontalAlign.Center)
+        // .onClick(() => {
+        //   this.currentIndex = 1;
+        // })
+        // .layoutWeight(1)
 
         // 订单
         Column() {
@@ -111,7 +111,7 @@ struct Index {
           Image($r('app.media.snackIcon'))
             .width(28)
             .height(28)
-          Text('我的帖子')
+          Text('我的商品')
             .fontSize(14)
             .fontColor(this.currentIndex === 3 ? Color.Blue : Color.Gray)
             .fontColor(this.currentIndex === 3 ? Color.Orange : Color.Gray)
