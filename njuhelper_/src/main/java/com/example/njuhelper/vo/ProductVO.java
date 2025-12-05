@@ -19,6 +19,7 @@ public class ProductVO {
     private String description; // 商品描述
     private List<String> cover;       // 商品封面URL
     private String detail;      // 商品详情
+    private String contact;     //商家联系方式
 
 
     public Product toPO() {
@@ -30,6 +31,7 @@ public class ProductVO {
         product.setTitle(this.title);
         product.setCover(this.cover);
         product.setDescription(this.description);
+        product.setContact(this.contact);
 
         return product;
     }

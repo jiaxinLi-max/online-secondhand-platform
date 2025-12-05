@@ -85,6 +85,7 @@ public class ProductServiceImpl implements ProductService {
         product.setDescription(productVO.getDescription());
         product.setCover(productVO.getCover());
         product.setDetail(productVO.getDetail());
+        product.setContact(productVO.getContact());
 
 
         productRepository.save(product);
@@ -102,6 +103,11 @@ public class ProductServiceImpl implements ProductService {
 
         // 3. 构建 Product 实体对象
         Product newProduct = productVO.toPO();
+        Stockpile stockpile = new Stockpile();
+        stockpile.setAmount(1);
+        stockpile.setFrozen(0);
+        stockpile.setProduct(newProduct);  // 维护方
+        newProduct.setStockpile(stockpile); // 被维护方
         productRepository.save(newProduct);
 
         return newProduct.toVO(); // 返回保存后的 ProductVO

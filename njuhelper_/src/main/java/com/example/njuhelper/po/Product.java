@@ -49,6 +49,10 @@ public class Product {
     @Column(name = "detail")
     private String detail;
 
+    @Basic
+    @Column(name = "contact")
+    private String contact;
+
     //和库存的关联
     @OneToOne(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
     private Stockpile stockpile;
@@ -64,6 +68,7 @@ public class Product {
         productVO.setCover(this.cover);
         productVO.setTitle(this.title);
         productVO.setDescription(this.description);
+        productVO.setContact(this.contact);
 
         return productVO;
     }
