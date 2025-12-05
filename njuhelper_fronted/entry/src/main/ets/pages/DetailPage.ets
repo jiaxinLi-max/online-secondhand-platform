@@ -190,7 +190,7 @@ struct DetailPage {
     orderInfo.address = this.orderAddress;
 
     const orderPayload = new OrderPayload();
-    orderPayload.buyer_id = this.currentUserId.toString();
+    orderPayload.buyer_id = '1'; //暂时修改
     orderPayload.seller_id = this.postDetail?.userId.toString() || '';
     orderPayload.product_id = this.postId;
     orderPayload.quantity = 1;
@@ -198,6 +198,10 @@ struct DetailPage {
     orderPayload.payment_method = "ALIPAY";
 
     try {
+      const fullUrl = `${this.BASE_IP}/api/orders/checkout`;
+      console.log('Request URL:', fullUrl);
+      console.log('Request Payload:', JSON.stringify(orderPayload));
+
       const res = await httpRequest.request(`${this.BASE_IP}/api/orders/checkout`, {
         method: http.RequestMethod.POST,
         header: {
@@ -208,11 +212,14 @@ struct DetailPage {
         expectDataType: http.HttpDataType.STRING
       });
 
+      console.log(JSON.stringify(res));
+
       const responseText = res.result as string;
       const json = JSON.parse(responseText) as OrderResponse;
 
-      if (json.code === 200 && json.data && json.data.order_id) {
+      if (json.code == 200 && json.data && json.data.order_id) {
         const orderId = json.data.order_id;
+        console.log('try to pay', orderId);
 
         const payRes = await httpRequest.request(`${this.BASE_IP}/api/orders/${orderId}/pay`, {
           method: http.RequestMethod.POST,
@@ -223,7 +230,9 @@ struct DetailPage {
         const payResponseText = payRes.result as string;
         const payJson = JSON.parse(payResponseText) as PaymentResponse;
 
-        if (payJson.code === 200) {
+        console.log(JSON.stringify(payRes));
+
+        if (payJson.code == 200) {
           try {
             promptAction.showToast({ message: "支付成功！" });
           } catch (error) {
