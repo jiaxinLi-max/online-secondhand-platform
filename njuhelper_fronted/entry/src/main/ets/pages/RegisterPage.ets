@@ -14,7 +14,7 @@ class RegisterParams {
   telephone?: string = '';
   email?: string = '';
   location?: string = '';
-  alipayId?: string = '123';
+  alipayId?: string = '2088722065042473';
 }
 
 class ServerResponse {
@@ -33,7 +33,7 @@ struct RegisterPage {
   @State confirmPassword: string = '';
   @State name: string = '';
   @State role: 'user' | 'admin' = 'user';
-  private readonly alipayId: string = '123';
+  @State alipayId: string = '';
 
   // 可选字段
   @State avatar: string = '';
@@ -44,7 +44,7 @@ struct RegisterPage {
   // 提示信息
   @State message: string = '';
 
-  private readonly BASE_URL: string = "http://10.54.52.62:8080/api/accounts";
+  private readonly BASE_URL: string = "http://localhost:8080/api/accounts";
 
   build() {
     Column() {
@@ -78,6 +78,13 @@ struct RegisterPage {
         .width('80%').height(50).margin({ bottom: 10 }).padding({ left: 10 })
         .backgroundColor(Color.White).borderRadius(8)
         .onChange((v: string) => { this.confirmPassword = v; })
+
+      //alipayId
+      // 地址
+      TextInput({ placeholder: 'alipayId (必填)', text: this.alipayId })
+        .width('80%').height(50).margin({ bottom: 10 }).padding({ left: 10 })
+        .backgroundColor(Color.White).borderRadius(8)
+        .onChange((v: string) => { this.alipayId = v; })
 
       // role 点击切换
       Row() {
@@ -120,6 +127,8 @@ struct RegisterPage {
         .width('80%').height(50).margin({ bottom: 10 }).padding({ left: 10 })
         .backgroundColor(Color.White).borderRadius(8)
         .onChange((v: string) => { this.location = v; })
+
+
 
       // 注册按钮
       Button('注册')
@@ -172,7 +181,7 @@ struct RegisterPage {
       fs.closeSync(file);
 
       // ⑤ 上传到你的后端（你需要有 /api/upload 接口）
-      const uploadUrl = "http://10.54.48.171:8080/api/images"; // ← 你按你们项目修改
+      const uploadUrl = "http://localhost:8080/api/images"; // ← 你按你们项目修改
       const httpRequest = http.createHttp();
 
       const uploadRes = await httpRequest.request(uploadUrl, {
@@ -231,7 +240,7 @@ struct RegisterPage {
         email: this.email || undefined,
         telephone: this.telephone || undefined,
         location: this.location || undefined,
-        alipayId: "123"
+        alipayId: this.alipayId || undefined
       };
 
       const res = await httpRequest.request(this.BASE_URL, {

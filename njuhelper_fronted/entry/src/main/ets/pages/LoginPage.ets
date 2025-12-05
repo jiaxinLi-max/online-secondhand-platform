@@ -27,18 +27,18 @@ struct LoginPage {
 
   // 【核心修改】IP 地址必须和你注册成功时的一致！
   // 根据你上一次成功的截图，应该是这个：
-  private readonly BASE_URL = "http://10.54.52.62:8080/api/accounts/login";
+  private readonly BASE_URL = "http://localhost:8080/api/accounts/login";
 
   build() {
     Column() {
 
-      Image($r('app.media.appLogo2'))
+      Image($r('app.media.appLogo'))
 
         .width(80)
         .height(80)
         .margin({ bottom: 20 })
 
-      Text('零食商店')
+      Text('NJUhelper')
         .fontSize(30)
         .fontWeight(FontWeight.Bold)
         .margin({ bottom: 30 })
