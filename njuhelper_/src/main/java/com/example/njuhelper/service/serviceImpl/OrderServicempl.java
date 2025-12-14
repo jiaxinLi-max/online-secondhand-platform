@@ -12,7 +12,9 @@ import com.alipay.api.response.AlipayTradePagePayResponse;
 import com.example.njuhelper.configure.AlipayConfig;
 import com.example.njuhelper.po.Account;
 import com.example.njuhelper.po.Order;
+import com.example.njuhelper.repository.AccountRepository;
 import com.example.njuhelper.repository.OrderRepository;
+import com.example.njuhelper.repository.ProductRepository;
 import com.example.njuhelper.service.OrderService;
 import com.example.njuhelper.vo.OrderVO;
 import lombok.extern.slf4j.Slf4j;
@@ -30,13 +32,22 @@ public class OrderServicempl implements OrderService {
     OrderRepository orderRepository;
 
     @Autowired
+    AccountRepository accountRepository;
+
+    @Autowired
+    ProductRepository productRepository;
+
+    @Autowired
     private AlipayConfig alipayConfig;
 
     @Override
     public OrderVO createOrder(OrderVO orderVO) {
-        BigDecimal totalAmount = BigDecimal.ZERO.plus();
         Order order = orderVO.toPO();
-
+        log.info(orderVO.getBuyer_id().toString());
+        order.setBuyer(accountRepository.findById(orderVO.getBuyer_id()).get());
+        order.setSeller(accountRepository.findById(orderVO.getSeller_id()).get());
+        order.setProduct(productRepository.findById(orderVO.getProduct_id()).get());
+        BigDecimal totalAmount = order.getProduct().getPrice();
         //校验库存
         //TODO:还没写
 

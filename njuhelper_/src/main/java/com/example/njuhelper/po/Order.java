@@ -1,17 +1,14 @@
 package com.example.njuhelper.po;
 
-import com.example.njuhelper.repository.AccountRepository;
 import com.example.njuhelper.vo.OrderVO;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import javax.persistence.*;
 import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.util.Date;
-import java.util.List;
 
 @Getter
 @Setter
@@ -85,14 +82,14 @@ public class Order {
 
     public OrderVO toVO(){
         OrderVO orderVO = new OrderVO();
-        orderVO.setOrderId(this.orderId);
-        orderVO.setSellerId(this.seller.getId());
-        orderVO.setBuyerId(this.buyer.getId());
-        orderVO.setProductId(this.product.getId());
+        orderVO.setOrder_id(this.orderId);
+        orderVO.setSeller_id(this.seller.getId());
+        orderVO.setBuyer_id(this.buyer.getId());
+        orderVO.setProduct_id(this.product.getId());
         orderVO.setQuantity(this.quantity);
         orderVO.setTotalAmount(this.totalAmount);
         orderVO.setShippingAddress(this.address);
-        orderVO.setPaymentMethod(this.paymentMethod);
+        orderVO.setPayment_method(this.paymentMethod);
         orderVO.setStatus(this.status);
         orderVO.setCreateTime(this.createTime);
         return orderVO;

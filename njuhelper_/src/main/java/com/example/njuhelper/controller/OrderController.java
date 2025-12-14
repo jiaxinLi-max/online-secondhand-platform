@@ -24,14 +24,15 @@ public class OrderController {
     @Autowired
     OrderRepository orderRepository;
 
-    @PostMapping("/api/order/checkout")
-    public Response<OrderVO> checkout(@RequestBody OrderVO orderVO, @RequestHeader("Authorization") String token) {
+    @PostMapping("/api/orders/checkout")
+    public Response<OrderVO> checkout(@RequestBody OrderVO orderVO) {
         OrderVO order = orderService.createOrder(orderVO);
         return Response.buildSuccess(order);
     }
 
     @PostMapping("/api/orders/{orderId}/pay")
     public Response<Map<String, Object>> payOrder(@PathVariable Integer orderId) throws Exception{
+        log.info("in");
         return Response.buildSuccess(orderService.payOrder(orderId));
     }
 
