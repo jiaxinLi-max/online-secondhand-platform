@@ -1,7 +1,7 @@
 import http from '@ohos.net.http';
 
 // 替换为你后端的实际IP
-const BASE_URL = "http://10.52.11.137";
+const BASE_URL = "http://localhost";
 
 export class HttpUtil {
 

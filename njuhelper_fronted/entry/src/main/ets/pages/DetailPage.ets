@@ -27,7 +27,7 @@ interface EditPageParams {
 struct DetailPage {
 
 
-  private readonly BASE_IP: string = "http://10.54.52.62:8080";
+  private readonly BASE_IP: string = "http://localhost:8080";
   private readonly PRODUCTS_API_URL: string = `${this.BASE_IP}/api/products`;
   @State token: string = AppStorage.Get<string>('token') || '';
   // 1. 接收路由参数 postId

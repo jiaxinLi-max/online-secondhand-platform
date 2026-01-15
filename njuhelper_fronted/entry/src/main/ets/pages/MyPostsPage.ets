@@ -23,7 +23,7 @@ struct MyPostsPage {
   @State errorMessage: string = '';
   @State isLoadingUser: boolean = true;
 
-  private readonly BASE_IP: string = "http://10.54.52.62:8080";
+  private readonly BASE_IP: string = "http://localhost:8080";
   // 【新接口应用】：获取当前用户发布的帖子列表
   private readonly MY_POSTS_URL: string = `${this.BASE_IP}/api/products/my`;
   private readonly USER_DETAIL_URL: string = `${this.BASE_IP}/api/accounts`;

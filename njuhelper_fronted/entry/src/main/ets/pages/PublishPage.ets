@@ -72,7 +72,7 @@ struct PublishPage {
   @State uploadMessage: string = '';
 
   // 【新增】基地址和 API 路径
-  private readonly BASE_IP = "http://10.54.52.62:8080";
+  private readonly BASE_IP = "http://localhost:8080";
   private readonly USER_DETAIL_URL = `${this.BASE_IP}/api/accounts`;// 假设这个接口需要 username
   private readonly CREATE_POST_URL: string = `${this.BASE_IP}/api/products`;
 
@@ -288,7 +288,7 @@ struct PublishPage {
 
         // ⑤ 上传到你的后端
         // 【注意】请确保这个 URL 是有效的图片上传接口
-        const uploadUrl = "http://10.54.48.171:8080/api/images";
+        const uploadUrl = "http://localhost:8080/api/images";
         const httpRequest = http.createHttp();
 
         const uploadRes = await httpRequest.request(uploadUrl, {
