@@ -278,11 +278,12 @@ struct HomePage {
               GridItem() {
                 Column() {
                   // 2. 替换图片：使用帖子封面 (假设 post.cover[0] 是封面图)
-                  // Image(post.cover[0])
-                  //   .width(80)
-                  //   .height(80)
-                  //   .borderRadius(10)
-                  //   .objectFit(ImageFit.Cover)
+                  Image(post.cover && post.cover.length > 0 ? post.cover[0] : $r('app.media.default_detail'))
+                    .width(120)
+                    .height(80)
+                    .borderRadius(10)
+                    .objectFit(ImageFit.Cover)
+
 
                   // 3. 替换标题：使用帖子标题 (title)
                   Text(post.title)
@@ -300,14 +301,18 @@ struct HomePage {
 
                   // 5. 替换底部按钮：使用 Text 占位或显示用户名 (假设 PostApi 返回的 Post 包含 userId)
                   // 这里我们简单显示一个 "想要" 按钮样式
-                  Text('想要')
-                    .width(50)
-                    .height(30)
-                    .borderRadius(15)
-                    .backgroundColor(0xF8DE75) // 使用咸鱼主题色作为按钮背景
-                    .fontColor(Color.White)
-                    .fontSize(14)
-                    .margin({ top: 5 })
+                  Row() {
+                    Text('想要')
+                      .fontColor(Color.White)
+                      .fontSize(14)
+                  }
+                  .width(50)
+                  .height(25)
+                  .backgroundColor(0xF8DE75)
+                  .borderRadius(15)
+                  .margin({ top: 5 })
+                  .justifyContent(FlexAlign.Center)
+                  .alignItems(VerticalAlign.Center)
                   // 移除 enabled 和 addToCart 逻辑
 
                   // 【可选】：如果需要跳转详情页，将 onClick 放在 GridItem 外层 Column 上

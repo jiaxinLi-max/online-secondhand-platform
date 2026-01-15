@@ -33,7 +33,7 @@ struct RegisterPage {
   @State confirmPassword: string = '';
   @State name: string = '';
   @State role: 'user' | 'admin' = 'user';
-  private readonly alipayId: string = '2088722065042473';
+  @State alipayId: string = '';
 
   // 可选字段
   @State avatar: string = '';
@@ -79,6 +79,13 @@ struct RegisterPage {
         .backgroundColor(Color.White).borderRadius(8)
         .onChange((v: string) => { this.confirmPassword = v; })
 
+      //alipayId
+      // 地址
+      TextInput({ placeholder: 'alipayId (必填)', text: this.alipayId })
+        .width('80%').height(50).margin({ bottom: 10 }).padding({ left: 10 })
+        .backgroundColor(Color.White).borderRadius(8)
+        .onChange((v: string) => { this.alipayId = v; })
+
       // role 点击切换
       Row() {
         Text('角色: ').fontSize(16)
@@ -120,6 +127,8 @@ struct RegisterPage {
         .width('80%').height(50).margin({ bottom: 10 }).padding({ left: 10 })
         .backgroundColor(Color.White).borderRadius(8)
         .onChange((v: string) => { this.location = v; })
+
+
 
       // 注册按钮
       Button('注册')
@@ -231,7 +240,7 @@ struct RegisterPage {
         email: this.email || undefined,
         telephone: this.telephone || undefined,
         location: this.location || undefined,
-        alipayId: "2088722065042473"
+        alipayId: this.alipayId || undefined
       };
 
       const res = await httpRequest.request(this.BASE_URL, {
