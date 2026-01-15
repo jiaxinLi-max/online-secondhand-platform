@@ -4,7 +4,7 @@
 
       <!-- 左侧：品牌介绍 -->
       <div class="footer-section about">
-        <h3 class="footer-title">真相书局 TRUTH BOOKSTORE</h3>
+        <h3 class="footer-title">南哪</h3>
         <p class="footer-text">
           专注推理与悬疑小说的线上书局。
           在这里，每一本书都是通往真相的钥匙。
