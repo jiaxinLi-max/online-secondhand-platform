@@ -18,10 +18,12 @@ public class OrderVO {
     private Integer buyer_id;
     private Integer product_id;
     private Integer quantity;
-    private Address shippingAddress;
-    private BigDecimal totalAmount;
+    private Address information;
+    private BigDecimal total_amount;
     private String payment_method;
     private Timestamp createTime;
+    private boolean seller_check;
+    private boolean buyer_check;
     private String status;
 
 
@@ -29,8 +31,8 @@ public class OrderVO {
         Order order = new Order();
         order.setOrderId(this.order_id);
         order.setQuantity(this.quantity);
-        order.setAddress(this.shippingAddress);
-        order.setTotalAmount(this.totalAmount);
+        order.setAddress(this.information);
+        order.setTotalAmount(this.total_amount);
         order.setPaymentMethod(this.payment_method);
         order.setStatus(this.status);
         return order;
