@@ -315,22 +315,26 @@ const avatar = ref('');
 
 async function getAdminInfo() {
   if (!username) {
-    ElMessage.warning('未检测到登录信息，请登录');
-    router.push('/login');
+    console.log('Header: 未检测到用户名');
+    // 不再强制跳转到登录页，因为路由守卫会处理
     return;
   }
   try {
     const res = await userInfo(username);
-    // 简单校验一下权限，虽然前端只是辅助，后端才是核心
-    if (res.data.data.role !== 'MANAGER') {
-      ElMessage.error('非管理员账号，无法访问后台');
-      router.push('/login');
-      return;
-    }
+    const userRole = res.data.data.role;
+    console.log('Header: 用户角色:', userRole);
+    
+    // 移除管理员检查 - 允许所有用户访问
+    // if (res.data.data.role !== 'MANAGER') {
+    //   ElMessage.error('非管理员账号，无法访问后台');
+    //   router.push('/login');
+    //   return;
+    // }
+    
     avatar.value = res.data.data.avatar || 'https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png';
     sessionStorage.setItem('userId', res.data.data.id);
   } catch (error) {
-    console.error('获取管理员信息失败:', error);
+    console.error('获取用户信息失败:', error);
   }
 }
 
@@ -395,18 +399,10 @@ function logout() {
       <!-- 右侧操作区 -->
       <div class="right-area">
 
-        <!-- 快速创建下拉 -->
-        <el-dropdown trigger="click">
-          <div class="action-btn create-btn">
-            <el-icon><Plus /></el-icon> <span>新建</span>
-          </div>
-          <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item @click="router.push('/home/create-product')">发布官方商品</el-dropdown-item>
-
-            </el-dropdown-menu>
-          </template>
-        </el-dropdown>
+        <!-- 直接发布商品按钮 -->
+        <div class="action-btn create-btn" @click="router.push('/home/create-product')">
+          <el-icon><Plus /></el-icon> <span>发布商品</span>
+        </div>
 
         <!-- 分割线 -->
         <div class="divider"></div>
@@ -510,5 +506,5 @@ function logout() {
 .logout-btn:hover { color: #F56C6C; }
 
 /* 内容区域 Padding */
-.page-content { padding-top: 80px; min-height: 100vh; background: #0a0a0a; color: #ccc; }
+.page-content { padding-top: 20px; min-height: 6vh; background: #0a0a0a; color: #ccc; }
 </style>

@@ -168,48 +168,68 @@ const loginDisabled = computed(() => {
 })
 
 // 登录按钮触发
-function handleLogin() {
-  userLogin({
-    username: username.value,
-    password: password.value
-  }).then(res => {
+async function handleLogin() {
+  console.log('=== 开始登录流程 ===')
+  try {
+    console.log('1. 发送登录请求...')
+    const res = await userLogin({
+      username: username.value,
+      password: password.value
+    })
+    
+    console.log('2. 登录响应:', res.data)
+    
     if (res.data.code === '200') {
+      const token = res.data.data
+      sessionStorage.setItem('token', token)
+      sessionStorage.setItem('username', username.value)
+      console.log('3. Token 已保存:', token)
+
+      // 获取用户信息（包括角色）
+      try {
+        console.log('4. 获取用户信息...')
+        const userInfoRes = await userInfo(username.value)
+        console.log('5. 用户信息响应:', userInfoRes.data)
+        sessionStorage.setItem('role', userInfoRes.data.data.role)
+        console.log('6. 用户角色已保存:', userInfoRes.data.data.role)
+      } catch (error) {
+        console.error('获取用户信息失败:', error)
+        // 即使获取用户信息失败，也继续跳转
+      }
+
+      // 显示成功消息
       ElMessage({
         message: "登录成功！",
         type: 'success',
         center: true,
       })
-      const token = res.data.data
-      sessionStorage.setItem('token', token)
-      console.log('tokenLogin', token)
-      sessionStorage.setItem('username', username.value)
-      //sessionStorage.setItem('userId',userId.value)
 
-      console.log("laile1");
-      //router.push({ path: "/home/all-products" });
-      console.log("7",username.value);
-      userInfo(username.value).then(res => {
-        console.log("laile2");
-        //sessionStorage.setItem('username', res.data.result.username)
-        sessionStorage.setItem('role', res.data.data.role)
-        console.log("role_is:",res.data.data.role)
-        //router.push({path: "/dashboard"})
-        console.log("laile");
-        //router.push({ path: "/home/all-products" }); // 确保这条路由存在
-      })
+      // 跳转到商品列表页
+      console.log('7. 准备跳转到: /home/all-products')
+      console.log('8. 当前路由:', router.currentRoute.value.path)
+      
+      await router.push({ path: "/home/all-products" })
+      
+      console.log('9. 跳转完成，当前路由:', router.currentRoute.value.path)
 
-      router.push({ path: "/home/all-products" });
-
-    } else  {
-      //console.log("error");
+    } else {
+      console.log('登录失败:', res.data.msg)
       ElMessage({
-        message: res.data.msg,
+        message: res.data.msg || '登录失败',
         type: 'error',
         center: true,
       })
       password.value = ''
     }
-  })
+  } catch (error) {
+    console.error('登录错误:', error)
+    ElMessage({
+      message: '登录失败，请检查网络连接',
+      type: 'error',
+      center: true,
+    })
+    password.value = ''
+  }
 }
 
 onMounted(() => {

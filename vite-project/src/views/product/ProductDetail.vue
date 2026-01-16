@@ -1,1212 +1,729 @@
 <template>
-  <div class="product-detail">
-    <!-- 左侧：图片 + 详情 可滑动 -->
-    <div class="left-scroll">
-      <!-- 1. 图片轮播 -->
-      <!-- 1. 左侧小图 + 右侧大图 -->
-      <div class="pic-and-info">
-        <!-- 小图列表 -->
-        <div class="thumb-list">
-          <img
-              v-for="(img, idx) in (product.cover || [])"
-              :key="idx"
-              :src="img"
-              class="thumb-item"
-              :class="{ active: idx === currentIndex }"
-              @click="currentIndex = idx"
-          />
-        </div>
-
-        <!-- 大图 -->
-        <div class="big-img">
-          <img :src="(product.cover && product.cover.length) ? product.cover[currentIndex] : ''" alt="书籍大图" />
-        </div>
-      </div>
-
-      <!-- 2. 商品信息 -->
-      <div class="product-meta">
-        <h1>{{ product.title }}</h1>
-
-        <p class="description">描述: {{ product.description }}</p>
-        <p class="detail">详情: {{ product.detail }}</p>
-
-        <div v-if="associatedColumns.length > 0" class="columns-section">
-          <h3>所属栏目</h3>
-          <el-tag
-              v-for="column in associatedColumns"
-              :key="column.id"
-              class="column-tag clickable"
-              type="success"
-              @click="showColumnProducts(column)"
-          >
-            {{ column.theme }}
-          </el-tag>
-        </div>
-
-        <h3>书籍信息</h3>
-        <ul>
-          <li v-for="(spec, index) in specifications" :key="index">
-            {{ spec.item }}: {{ spec.value }}
-          </li>
-        </ul>
-        <p v-if="specifications.length === 0">没有书籍信息可显示。</p>
-      </div>
-
-      <!-- 3. 评论区 -->
-      <!-- 评价输入框：左侧上方 -->
-      <div v-if="showCommentForm" class="create-comment-box">
-        <el-form label-width="120px" class="comment-form">
-          <el-form-item label="评价内容">
-            <el-input v-model="commentContent" placeholder="请输入评价内容" />
-          </el-form-item>
-          <el-form-item label="评分">
-            <el-rate
-                v-model="commentScore"
-                :allow-half="true"
-                show-text
-                :texts="['极差', '失望', '一般', '满意', '惊喜']"
-            />
-          </el-form-item>
-          <el-form-item>
-            <el-button
-                @click.prevent="handleCreateComment(null)"
-                :disabled="!commentContent || !commentScore"
-                type="primary"
-                plain
-                class="custom-black-button"
-            >
-              提交评价
-            </el-button>
-          </el-form-item>
-        </el-form>
-      </div>
-
-      <el-card class="comments-section-card">
-        <template #header>
-          <!-- 评论区头部 -->
-          <div class="comments-header">
-            <h2>用户评价</h2>
-            <el-rate
-                :model-value="Number(product.rate)"
-                disabled
-                show-score
-                text-color="#ff6700"
-                score-template="{value} 分"
-            />
-            <!-- 排序下拉 -->
-            <el-dropdown trigger="click" @command="handleSort">
-              <el-button size="small" class="btn-sort">
-                默认排序<el-icon class="el-icon--right"><arrow-down /></el-icon>
-              </el-button>
-              <template #dropdown>
-                <el-dropdown-menu>
-                  <el-dropdown-item command="time">时间排序</el-dropdown-item>
-                  <el-dropdown-item command="like">点赞排序</el-dropdown-item>
-                </el-dropdown-menu>
-              </template>
-            </el-dropdown>
-            <el-button
-                class="btn-camel"
-                @click="showCommentForm = !showCommentForm"
-            >
-              {{ showCommentForm ? '收起评价' : '发表评价' }}
-            </el-button>
-          </div>
-        </template>
-
-        <div v-if="comments.length > 0" class="comment-list">
-          <el-card v-for="comment in comments" :key="comment.id" class="comment-card" shadow="never">
-            <div class="comment-main">
-              <el-avatar :src="comment.avatar" class="comment-avatar" size="large" />
-              <div class="comment-content">
-                <h3 class="username">{{ comment.username }}</h3>
-                <p class="comment-time">🕒 {{ formatTime(comment.time) }}</p>
-                <div class="score-like-row">
-                  <el-rate
-                      :model-value="comment.score"
-                      disabled
-                      show-score
-                      text-color="#ff6700"
-                      score-template="{value} 分"
-                      size="small"
-                  />
-                </div>
-                <p class="comment-text-body">{{ comment.content }}</p>
-              </div>
-            </div>
-            <div class="comment-actions">
-              <!-- 图标点赞 + 数字（UI 不改你的属性/函数） -->
-              <span class="like-box" v-if="role === 'CUSTOMER'" @click.stop="handleLikeComment(comment.id)">
-  <span class="like-icon" :class="{ active: comment.likes }">
-    <!-- 空心 -->
-    <svg v-if="!comment.likes" viewBox="0 0 24 24" width="20" height="20">
-      <path d="M12.1 8.64l-.1.1-.11-.11C10.14 6.78 7.1 6.86 5.36 8.6c-1.73 1.73-1.82 4.74-.09 6.47l6.36 6.36c.2.2.51.2.71 0l6.36-6.36c1.73-1.73 1.63-4.74-.1-6.47-1.73-1.73-4.77-1.82-6.5-.09z"
-            fill="none" stroke="#bbb" stroke-width="2"/>
-    </svg>
-
-    <!-- 实心 -->
-    <svg v-else viewBox="0 0 24 24" width="20" height="20">
-      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5
-               2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09
-               C13.09 3.81 14.76 3 16.5 3
-               19.58 3 22 5.42 22 8.5
-               c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
-            fill="#e63946"/>
-    </svg>
-  </span>
-
-  <span class="like-num">{{ comment.likes }}</span>
-</span>
-
-
-
-              <!-- 删除按钮完全不变 -->
-              <el-button
-                  type="danger"
-                  link
-                  @click.stop="handleDeleteComment(comment.id)"
-                  v-if="role === 'MANAGER' || comment.userId === currentUserId"
-              >删除</el-button>
-            </div>
-          </el-card>
-        </div>
-        <el-empty v-else description="暂无评价，快来抢沙发吧！"></el-empty>
-      </el-card>
+  <div class="product-detail-page">
+    <!-- 返回按钮 -->
+    <div class="back-bar">
+      <el-button text @click="$router.back()">
+        <el-icon><ArrowLeft /></el-icon>
+        返回
+      </el-button>
     </div>
 
-    <!-- 右侧：固定购物车操作区 -->
-    <div class="right-sticky">
-      <div class="action-area">
-        <!-- 顾客版 -->
-        <div v-if="role === 'CUSTOMER'" class="customer-actions-group">
-          <h2 class="right-title">{{ product.title }}</h2>
-          <div class="price-big">¥{{ product.price }}</div>
-          <div class="quantity-row">
-            <el-input-number v-model="quantity" :min="1" :max="maxQuantity" label="选择数量"></el-input-number>
-            <span v-if="stockAmount <= 10" class="stock-tips">库存紧张</span>
+    <!-- 主内容区 -->
+    <div class="main-content">
+      <!-- 左侧图片 -->
+      <div class="gallery-section">
+        <div class="main-image">
+          <img :src="currentImage" :alt="product.title" />
+          <span class="quality-badge" v-if="product.rate >= 4.5">优质</span>
+        </div>
+        <div class="thumb-list" v-if="product.cover?.length > 1">
+          <div
+            v-for="(img, i) in product.cover"
+            :key="i"
+            class="thumb"
+            :class="{ active: i === currentIndex }"
+            @click="currentIndex = i"
+          >
+            <img :src="img" />
           </div>
+        </div>
+      </div>
 
-          <el-card class="buy-card" shadow="never">
-            <div class="action-row">
-
-              <el-button class="add-to-cart-btn" @click="addToCart">加入购物车</el-button>
-            </div>
-          </el-card>
-          <!-- 发表评价按钮及表单已移除 -->
+      <!-- 右侧信息 -->
+      <div class="info-section">
+        <h1 class="title">{{ product.title }}</h1>
+        
+        <div class="price-box">
+          <span class="symbol">¥</span>
+          <span class="price">{{ product.price }}</span>
         </div>
 
-        <!-- 管理员版 -->
-        <div v-if="role === 'MANAGER'" class="manager-actions-group">
-          <div class="stock-display">库存: {{ stockAmount }}</div>
-          <div class="action-row stock-control">
-            <el-input-number v-model="newStock" :min="0" label="新库存"></el-input-number>
-            <el-button type="warning" @click="updateStock">更新库存</el-button>
+        <div class="rating" v-if="product.rate">
+          <el-rate v-model="product.rate" disabled show-score text-color="#ff9900" />
+        </div>
+
+        <div class="info-item">
+          <label>商品描述</label>
+          <p>{{ product.description || '暂无描述' }}</p>
+        </div>
+
+        <div class="info-item" v-if="product.detail">
+          <label>详细说明</label>
+          <p>{{ product.detail }}</p>
+        </div>
+
+        <div class="specs" v-if="specifications.length">
+          <label>商品参数</label>
+          <div class="spec-grid">
+            <div class="spec-row" v-for="spec in specifications" :key="spec.id">
+              <span class="spec-name">{{ spec.item }}</span>
+              <span class="spec-value">{{ spec.value }}</span>
+            </div>
           </div>
-          <div class="action-row management-buttons">
-            <el-button type="primary" @click="openEditDialog">更新信息</el-button>
+        </div>
+
+        <!-- 顾客操作 -->
+        <div class="actions" v-if="role === 'CUSTOMER'">
+          <div class="qty-row">
+            <span>数量</span>
+            <el-input-number v-model="quantity" :min="1" :max="10" />
+            <span class="stock-tip" v-if="stockAmount <= 10">仅剩 {{ stockAmount }} 件</span>
+          </div>
+          <el-button type="warning" size="large" class="cart-btn" @click="addToCart">
+            <el-icon><ShoppingCart /></el-icon>
+            加入购物车
+          </el-button>
+        </div>
+
+        <!-- 管理员操作 -->
+        <div class="admin-actions" v-if="role === 'MANAGER'">
+          <div class="stock-row">
+            <span>库存: {{ stockAmount }}</span>
+            <el-input-number v-model="newStock" :min="0" />
+            <el-button type="primary" @click="updateStock">更新库存</el-button>
+          </div>
+          <div class="btn-row">
+            <el-button type="primary" @click="openEditDialog">编辑商品</el-button>
             <el-button type="danger" @click="deleteProduct">删除商品</el-button>
           </div>
         </div>
       </div>
     </div>
-  </div>
-  <el-dialog
-      v-model="showEditDialog"
-      title="更新商品信息"
-      width="60%"
-      :close-on-click-modal="false"
-  >
-    <el-form :model="editForm" label-width="100px">
-      <el-form-item label="书籍标题">
-        <el-input v-model="editForm.title"></el-input>
-      </el-form-item>
-      <el-form-item label="描述">
-        <el-input type="textarea" v-model="editForm.description"></el-input>
-      </el-form-item>
-      <el-form-item label="详情">
-        <el-input type="textarea" v-model="editForm.detail"></el-input>
-      </el-form-item>
-      <el-form-item label="价格">
-        <el-input-number v-model="editForm.price" :precision="2" :step="1" :min="0"></el-input-number>
-      </el-form-item>
-      <el-form-item label="所属栏目">
-        <el-select v-model="editForm.columnIds" multiple placeholder="请选择所属栏目">
-          <el-option
-              v-for="column in allColumns"
-              :key="column.id"
-              :label="column.theme"
-              :value="column.id"
-          ></el-option>
-        </el-select>
-      </el-form-item>
 
-      <!-- 书籍信息/规格 -->
-      <el-form-item label="书籍信息">
-        <div v-for="(spec, index) in newSpecifications" :key="index" class="specification-row" style="display: flex; margin-bottom: 10px; gap: 10px;">
-          <el-input v-model="spec.item" placeholder="项目名 (如: 作者)"></el-input>
-          <el-input v-model="spec.value" placeholder="项目值 (如: 张三)"></el-input>
-          <el-button type="danger" @click="removeSpecification(index)" plain>删除</el-button>
+    <!-- 评论区 -->
+    <div class="comments-section">
+      <div class="section-header">
+        <h2>用户评价 ({{ comments.length }})</h2>
+        <el-button v-if="role === 'CUSTOMER'" type="primary" @click="showForm = !showForm">
+          {{ showForm ? '收起' : '发表评价' }}
+        </el-button>
+      </div>
+
+      <!-- 评价表单 -->
+      <div class="comment-form" v-if="showForm">
+        <el-input v-model="commentContent" type="textarea" :rows="3" placeholder="分享你的使用体验..." />
+        <div class="form-footer">
+          <el-rate v-model="commentScore" show-text :texts="['极差', '失望', '一般', '满意', '惊喜']" />
+          <el-button type="primary" :disabled="!commentContent || !commentScore" @click="submitComment">
+            提交
+          </el-button>
         </div>
-        <el-button @click="addSpecification" type="primary" plain>添加规格</el-button>
-      </el-form-item>
+      </div>
 
-      <!-- 封面上传 -->
-      <el-form-item label="书籍封面">
-        <el-upload
+      <!-- 评论列表 -->
+      <div class="comment-list">
+        <div class="comment-item" v-for="c in comments" :key="c.id">
+          <el-avatar :src="c.avatar" :size="40" />
+          <div class="comment-body">
+            <div class="comment-top">
+              <span class="username">{{ c.username }}</span>
+              <span class="time">{{ formatTime(c.time) }}</span>
+            </div>
+            <el-rate v-model="c.score" disabled size="small" />
+            <p class="comment-text">{{ c.content }}</p>
+            <div class="comment-footer">
+              <span class="like" @click="likeComment(c.id)" v-if="role === 'CUSTOMER'">
+                ❤️ {{ c.likes || 0 }}
+              </span>
+              <el-button 
+                v-if="role === 'MANAGER' || c.userId === currentUserId" 
+                type="danger" text size="small" 
+                @click="delComment(c.id)"
+              >
+                删除
+              </el-button>
+            </div>
+          </div>
+        </div>
+        <el-empty v-if="!comments.length" description="暂无评价" />
+      </div>
+    </div>
+
+    <!-- 编辑弹窗 -->
+    <el-dialog v-model="showEditDialog" title="编辑商品" width="600px">
+      <el-form :model="editForm" label-width="80px">
+        <el-form-item label="标题">
+          <el-input v-model="editForm.title" />
+        </el-form-item>
+        <el-form-item label="价格">
+          <el-input-number v-model="editForm.price" :min="0" :precision="2" />
+        </el-form-item>
+        <el-form-item label="描述">
+          <el-input v-model="editForm.description" type="textarea" :rows="2" />
+        </el-form-item>
+        <el-form-item label="详情">
+          <el-input v-model="editForm.detail" type="textarea" :rows="3" />
+        </el-form-item>
+        <el-form-item label="规格">
+          <div class="spec-edit" v-for="(s, i) in editSpecs" :key="i">
+            <el-input v-model="s.item" placeholder="名称" style="width: 120px" />
+            <el-input v-model="s.value" placeholder="值" style="width: 180px" />
+            <el-button text type="danger" @click="editSpecs.splice(i, 1)">删除</el-button>
+          </div>
+          <el-button text type="primary" @click="editSpecs.push({ item: '', value: '' })">+ 添加</el-button>
+        </el-form-item>
+        <el-form-item label="图片">
+          <el-upload
             v-model:file-list="fileList"
             action="#"
             list-type="picture-card"
             :http-request="() => {}"
-            :on-preview="handlePictureCardPreview"
+            :on-change="handleUpload"
             :on-remove="handleRemove"
-            :on-change="handleChange"
-        >
-          <el-icon><Plus /></el-icon>
-        </el-upload>
-      </el-form-item>
-
-    </el-form>
-
-    <!-- 对话框底部按钮 -->
-    <template #footer>
-      <span class="dialog-footer">
+          >
+            <el-icon><Plus /></el-icon>
+          </el-upload>
+        </el-form-item>
+      </el-form>
+      <template #footer>
         <el-button @click="showEditDialog = false">取消</el-button>
-        <el-button type="primary" @click="handleUpdateProduct">
-          确认更新
-        </el-button>
-      </span>
-    </template>
-  </el-dialog>
-  <el-dialog v-model="dialogVisible">
-    <img w-full :src="dialogImageUrl" alt="Preview Image" style="width: 100%;" />
-  </el-dialog>
+        <el-button type="primary" @click="saveProduct">保存</el-button>
+      </template>
+    </el-dialog>
+  </div>
 </template>
 
-<script lang="ts">
-import { defineComponent, ref, onMounted, computed } from 'vue';
-import { useRouter, useRoute } from 'vue-router';
-import { deleteTheProduct, getProduct, updateProductInfo, updateStockpile, getStockpile } from '../../api/product.ts';
-import { getAllColumns, getProductsByColumn } from '../../api/columns.ts';
-import { addCart } from '../../api/cart.ts';
-import { getTheAllComment, getSubComments, createComment, deleteComment, likeComment, type Comment } from "../../api/comment.ts";
-import { getUserInfo } from "../../api/user.ts";
-import { sortByTime, sortByLike } from '../../api/tools.ts';
-import { Specification } from "../../api/specification.ts";
-import { ElMessage, ElMessageBox, type UploadFile } from "element-plus";
-import { Plus } from "@element-plus/icons-vue";
-import { getImage } from "../../api/tools.ts";
-import type { Product } from '../../api/product';
+<script setup lang="ts">
+import { ref, computed, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { ElMessage, ElMessageBox, type UploadFile } from 'element-plus'
+import { ArrowLeft, ShoppingCart, Plus } from '@element-plus/icons-vue'
+import { 
+  getProduct, updateProductInfo, deleteTheProduct, 
+  getStockpile, updateStockpile, type Product, type Specification 
+} from '../../api/product'
+import { addCart } from '../../api/cart'
+import { getTheAllComment, createComment, deleteComment, likeComment as likeCommentApi, type Comment } from '../../api/comment'
+import { getUserInfo } from '../../api/user'
+import { getImage } from '../../api/tools'
 
-import { ArrowDown } from '@element-plus/icons-vue';
+const route = useRoute()
+const router = useRouter()
+const productId = route.params.productId as string
+const currentUserId = Number(sessionStorage.getItem('userId'))
+const role = sessionStorage.getItem('role') || ''
 
-export default defineComponent({
-  name: 'ProductDetail',
-  //components: { Plus, ThumbFilled }, // <-- 注册 StarFilled，修复图标不显示问题
-  components: { ArrowDown },
-  setup() {
-    const route = useRoute();
-    const router = useRouter();
-    const productId = Array.isArray(route.params.productId) ? route.params.productId[0] : route.params.productId;
-    const currentUserId = Number(sessionStorage.getItem('userId'));
+// 商品数据
+const product = ref<Partial<Product>>({})
+const specifications = ref<Specification[]>([])
+const stockAmount = ref(0)
+const currentIndex = ref(0)
+const quantity = ref(1)
+const newStock = ref(0)
 
-    // --- 原有状态 ---
-    const product = ref<Partial<Product>>({ cover: [], columnIds: [] });
-    const specifications = ref<Specification[]>([]);
-    const allColumns = ref<{id: number, theme: string}[]>([]);
-    const quantity = ref(1);
-    const maxQuantity = ref(10);
-    const role = ref(sessionStorage.getItem('role') || '');
-    const newStock = ref(0);
-    const stockAmount = ref(0);
-    const showEditDialog = ref(false);
-    const editForm = ref<Partial<Product>>({ cover: [], columnIds: [] });
-    const newSpecifications = ref<Specification[]>([]);
-    const fileList = ref<UploadFile[]>([]);
-    const dialogImageUrl = ref('');
-    const dialogVisible = ref(false);
-    const isColumnDialogVisible = ref(false);
-    const isColumnLoading = ref(false);
-    const selectedColumn = ref<{id: number, theme: string}>({id: 0, theme: ''});
-    const columnProducts = ref<Product[]>([]);
+// 评论数据
+const comments = ref<(Comment & { username: string; avatar: string })[]>([])
+const showForm = ref(false)
+const commentContent = ref('')
+const commentScore = ref(0)
 
-    // --- 评价模块状态 ---
-    const comments = ref<(Comment & { username: string; avatar: string; })[]>([]);
-    const sortOption = ref<'time' | 'like'>('time');
-    const showCommentForm = ref(false);
-    const commentContent = ref('');
-    const commentScore = ref<number>(0);
-    const replyDialogVisible = ref(false);
-    const subCommentsLoading = ref(false);
-    const currentParentComment = ref<(Comment & { username: string; avatar: string; }) | null>(null);
-    const subComments = ref<(Comment & { username: string; avatar: string; })[]>([]);
-    const replyContent = ref('');
-    const MAX_SIZE = 1024 * 1024;
+// 编辑数据
+const showEditDialog = ref(false)
+const editForm = ref<Partial<Product>>({})
+const editSpecs = ref<{ item: string; value: string }[]>([])
+const fileList = ref<UploadFile[]>([])
 
-    const handleSort = (cmd: 'time' | 'like') => {
-      sortOption.value = cmd;
-      fetchCommentsBySort();
-    };
-    // --- 计算属性 ---
-    const associatedColumns = computed(() => {
-      if (!product.value.columnIds || !allColumns.value.length) return [];
-      return allColumns.value.filter(col => product.value.columnIds!.includes(col.id));
-    });
+const currentImage = computed(() => 
+  product.value.cover?.[currentIndex.value] || 'https://via.placeholder.com/400'
+)
 
-    const editFormCovers = computed(() =>
-        fileList.value.filter(f => f.status === 'success' && f.url).map(f => f.url!)
-    );
-
-    function formatTime(timeStr: string): string {
-      const date = new Date(timeStr);
-      const year = date.getFullYear();
-      const month = String(date.getMonth() + 1).padStart(2, '0');
-      const day = String(date.getDate()).padStart(2, '0');
-      const hours = String(date.getHours()).padStart(2, '0');
-      const minutes = String(date.getMinutes()).padStart(2, '0');
-      return `${year}年${month}月${day}日 ${hours}时${minutes}分`;
+// 加载商品
+async function loadProduct() {
+  try {
+    const res = await getProduct(productId)
+    if (res.data.code == 200) {
+      product.value = res.data.data
+      specifications.value = res.data.data.specifications || []
     }
+  } catch (e) { console.error(e) }
+}
 
-    // --- 方法 ---
-    const loadProductDetails = async (id: string) => {
-      try {
-        const response = await getProduct(id);
-        if (response.data.code == 200) {
-          const productData = response.data.data;
-          product.value = productData;
-          if (!Array.isArray(product.value.cover)) product.value.cover = [];
-          specifications.value = productData.specifications || [];
-        }
-      } catch (error) { console.error('加载商品详情失败:', error); }
-    };
+// 加载库存
+async function loadStock() {
+  try {
+    const res = await getStockpile(productId)
+    if (res.data.code == 200) stockAmount.value = res.data.data.amount
+  } catch (e) { console.error(e) }
+}
 
-    const openEditDialog = () => {
-      console.log('点击更新商品');
-      editForm.value = JSON.parse(JSON.stringify(product.value));
-      if (!Array.isArray(editForm.value.cover)) editForm.value.cover = [];
-      fileList.value = editForm.value.cover!.map((url, index) => ({
-        name: `cover${index}.jpg`, url: url, uid: Date.now() + index, status: 'success',
-      }));
-      newSpecifications.value = JSON.parse(JSON.stringify(specifications.value));
-      showEditDialog.value = true;
-    };
-
-    const fetchComments = async () => {
-      try {
-        const res = await getTheAllComment(productId);
-        if (res.data.code == 200 && Array.isArray(res.data.data)) {
-          const rawComments: Comment[] = res.data.data;
-          const enriched = await Promise.all(
-              rawComments.map(async (comment) => {
-                let username = '未知用户', avatar = '';
-                try {
-                  const userRes = await getUserInfo(comment.userId);
-                  if (userRes.data.code == 200) {
-                    username = userRes.data.data.username;
-                    avatar = userRes.data.data.avatar;
-                  }
-                } catch (e) {}
-                return { ...comment, username, avatar };
-              })
-          );
-          comments.value = enriched;
-        }
-      } catch (err) { console.error('获取评论失败:', err); }
-    };
-
-    const fetchCommentsBySort = async () => {
-      try {
-        let res;
-        if (sortOption.value === 'time') {
-          res = await sortByTime('comment', Number(productId));
-        } else {
-          res = await sortByLike('comment', Number(productId));
-        }
-        if (res.data.code == 200 && Array.isArray(res.data.data)) {
-          const rawComments: Comment[] = res.data.data;
-          const enriched = await Promise.all(
-              rawComments.map(async (comment) => {
-                let username = '未知用户', avatar = '';
-                try {
-                  const userRes = await getUserInfo(comment.userId);
-                  if (userRes.data.code == 200) {
-                    username = userRes.data.data.username;
-                    avatar = userRes.data.data.avatar;
-                  }
-                } catch (e) {}
-                return { ...comment, username, avatar };
-              })
-          );
-          comments.value = enriched;
-        }
-      } catch (err) { console.error('排序获取评论失败:', err); }
-    };
-
-    const openReplyDialog = async (parentComment: any) => {
-      replyDialogVisible.value = true;
-      subCommentsLoading.value = true;
-      currentParentComment.value = parentComment;
-      subComments.value = [];
-      try {
-        const res = await getSubComments(parentComment.id);
-        if (res.data.code == 200 && Array.isArray(res.data.data)) {
-          const rawSubComments: Comment[] = res.data.data;
-          const enrichedSubComments = await Promise.all(
-              rawSubComments.map(async (reply) => {
-                let username = '未知用户', avatar = '';
-                try {
-                  const userRes = await getUserInfo(reply.userId);
-                  if (userRes.data.code == 200) {
-                    username = userRes.data.data.username;
-                    avatar = userRes.data.data.avatar;
-                  }
-                } catch(e) {}
-                return { ...reply, username, avatar };
-              })
-          );
-          subComments.value = enrichedSubComments;
-        }
-      } catch(error) { console.error("获取子评论失败:", error); }
-      finally { subCommentsLoading.value = false; }
-    };
-
-    const handleCreateComment = async (parentId: number | null) => {
-      const token = sessionStorage.getItem('token');
-      if (!token) { ElMessage.error('请先登录!'); return; }
-
-      const payload = {
-        userId: currentUserId,
-        productId: Number(productId),
-        content: parentId ? replyContent.value : commentContent.value,
-        score: parentId ? 0 : commentScore.value,
-        ...(parentId && { parentId: parentId })
-      };
-
-      try {
-        const res = await createComment(payload);
-        if (res.data.code == 200) {
-          ElMessage.success(parentId ? '回复成功' : '评价成功');
-          if (parentId && currentParentComment.value) {
-            replyContent.value = '';
-            await openReplyDialog(currentParentComment.value);
-          } else {
-            commentContent.value = '';
-            commentScore.value = 0;
-            showCommentForm.value = false;
-            await fetchComments();
-          }
-        } else { ElMessage.error(res.data.message || "操作失败"); }
-      } catch (error) { ElMessage.error('操作失败'); }
-    };
-
-    const handlePostReply = () => {
-      if(currentParentComment.value) {
-        handleCreateComment(currentParentComment.value.id);
-      }
-    };
-
-    // --- 【新增】点赞和删除方法 ---
-    const handleLikeComment = async (commentId: number) => {
-      try {
-        const res = await likeComment(commentId, currentUserId);
-        if (res.data.code == 200) {
-          ElMessage.success(res.data.data);
-          await fetchComments(); // 刷新列表以更新点赞数
-        } else {
-          ElMessage.error(res.data.msg || "点赞失败");
-        }
-      } catch (error) {
-        ElMessage.error("点赞操作失败");
-      }
-    };
-
-    const handleDeleteComment = async (commentId: number) => {
-      try {
-        await ElMessageBox.confirm('确定要删除这条评价吗？', '警告', { type: 'warning' });
-        const res = await deleteComment(commentId);
-        if (res.data.code == 200) {
-          ElMessage.success("删除成功");
-          await fetchComments(); // 刷新列表
-        } else {
-          ElMessage.error(res.data.msg || "删除失败");
-        }
-      } catch (error) {
-        if (error !== 'cancel') {
-          ElMessage.error("删除操作失败");
-        }
-      }
-    };
-
-    // --- 原有其他方法 ---
-    async function handleChange(file: UploadFile, newFileList: UploadFile[]) {
-      const rawFile = file.raw;
-      if (!rawFile) return;
-      if (rawFile.size > MAX_SIZE) {
-        ElMessage.error('文件超过最大大小限制（1MB）');
-        return;
-      }
-
-      try {
-        const res = await getImage(rawFile);
-        if (res && res.code === '200') {
-          console.log("上传");
-          editForm.value.cover.push(res.data); // 添加URL到数组
-          file.url = res.data;
-          fileList.value = newFileList;
-          ElMessage.success('上传成功');
-        } else {
-          newFileList.pop(); // 移除上传失败的文件
-          fileList.value = newFileList;
-          ElMessage.error('上传失败');
-        }
-      } catch (error) {
-        newFileList.pop();
-        fileList.value = newFileList;
-        ElMessage.error('上传异常');
-      }
+// 加载评论
+async function loadComments() {
+  try {
+    const res = await getTheAllComment(productId)
+    if (res.data.code == 200) {
+      const list = res.data.data || []
+      comments.value = await Promise.all(
+        list.map(async (c: Comment) => {
+          let username = '用户', avatar = ''
+          try {
+            const u = await getUserInfo(c.userId)
+            if (u.data.code == 200) {
+              username = u.data.data.username
+              avatar = u.data.data.avatar
+            }
+          } catch {}
+          return { ...c, username, avatar }
+        })
+      )
     }
+  } catch (e) { console.error(e) }
+}
 
-    const handleRemove = (file: UploadFile) => {
-      const urlToRemove = file.url;
-      fileList.value = fileList.value.filter(item => item.uid !== file.uid);
-      if (urlToRemove) {
-        editForm.value.cover = editForm.value.cover.filter(url => url !== urlToRemove);
-      }
-    };
-    const handlePictureCardPreview = (file: UploadFile) => {
-      dialogImageUrl.value = file.url || '';
-      dialogVisible.value = true;
-    };
-    async function handleUpdateProduct() {
-      if (!editForm.value.id) return;
-      const payload = {
-        ...editForm.value,
-        specifications: newSpecifications.value,
-        cover: editForm.value.cover,
-      };
-      try {
-        const res = await updateProductInfo(payload as Product);
-        if (res.data.code == 200) {
-          ElMessage.success('更新商品成功');
-          await loadProductDetails(productId);
-          showEditDialog.value = false;
-        } else { ElMessage.error(res.data.message || '更新失败'); }
-      } catch (error) { ElMessage.error('更新商品失败'); }
+// 加入购物车
+async function addToCart() {
+  const userId = sessionStorage.getItem('userId')
+  if (!userId) return ElMessage.error('请先登录')
+  try {
+    const res = await addCart(Number(userId), Number(productId), quantity.value)
+    if (res.data.code === '200') ElMessage.success('已加入购物车')
+    else ElMessage.error(res.data.msg || '添加失败')
+  } catch { ElMessage.error('添加失败') }
+}
+
+// 更新库存
+async function updateStock() {
+  try {
+    const res = await updateStockpile({ productId, amount: newStock.value })
+    if (res.data.code == 200) {
+      stockAmount.value = newStock.value
+      ElMessage.success('库存已更新')
     }
-    const goToProductDetail = (id: number) => {
-      isColumnDialogVisible.value = false;
-      if (id === Number(productId)) { window.location.reload(); }
-      else { router.push({ path: `/home/product/${id}` }); }
-    };
-    const showColumnProducts = async (column: {id: number, theme: string}) => {
-      isColumnDialogVisible.value = true;
-      isColumnLoading.value = true;
-      selectedColumn.value = column;
-      columnProducts.value = [];
-      try {
-        const res = await getProductsByColumn(column.id);
-        if(res.data.code == 200) {
-          columnProducts.value = res.data.data.filter((p: any) => p.id !== Number(productId));
-        } else { ElMessage.error("获取栏目内书籍失败"); }
-      } catch (error) { ElMessage.error("获取栏目内书籍失败"); }
-      finally { isColumnLoading.value = false; }
-    };
-    const addToCart = async () => {
-      const userId = sessionStorage.getItem('userId');
-      if (!userId) { ElMessage.error("请先登录"); return; }
-      try {
-        const res = await addCart(Number(userId), Number(productId), quantity.value);
-        if (res.data.code === "200") { ElMessage.success('商品已成功加入购物车'); }
-        else { ElMessage.error(res.data.msg || '添加失败'); }
-      } catch (error) { ElMessage.error('添加失败'); }
-    };
-    const deleteProduct = async () => {
-      try {
-        await ElMessageBox.confirm('确定要删除这个商品吗？', '警告', { type: 'warning' });
-        const response = await deleteTheProduct(productId.toString());
-        if (response.data.code == 200) {
-          ElMessage.success('商品删除成功');
-          router.push('/home/all-products');
-        } else { ElMessage.error(response.data.msg || '删除失败'); }
-      } catch (error) { if(error !== 'cancel') console.error('删除商品失败:', error); }
-    };
-    const updateStock = async () => {
-      try {
-        const response = await updateStockpile({ productId: productId.toString(), amount: newStock.value });
-        if (response.data.code == 200) {
-          stockAmount.value = newStock.value;
-          ElMessage.success('库存更新成功');
-        } else { ElMessage.error(response.data.msg || '更新库存失败'); }
-      } catch (error) { console.error('更新库存失败:', error); }
-    };
-    const getStock = async () => {
-      try {
-        const response = await getStockpile(productId);
-        if(response.data.code == 200) stockAmount.value = response.data.data.amount;
-      } catch(e) { console.error(e) }
-    };
-    function addSpecification() { newSpecifications.value.push({item: " ", value: " "}); }
-    function removeSpecification(index: number) { newSpecifications.value.splice(index, 1); }
-    const currentIndex = ref(0)   // 默认显示第一张
-    onMounted(async () => {
-      if (productId) {
-        await loadProductDetails(productId);
-        await getStock();
-        await fetchComments();
-      }
-      try {
-        const res = await getAllColumns();
-        if (res.data.code == 200) {
-          allColumns.value = res.data.data;
-        }
-      } catch (error) { console.error("获取栏目列表失败", error); }
-    });
+  } catch { ElMessage.error('更新失败') }
+}
 
-    return {
-      product, specifications, quantity, maxQuantity, addToCart, role, newStock, deleteProduct, updateStock, stockAmount, showEditDialog, fileList, dialogImageUrl, dialogVisible, editForm, newSpecifications, openEditDialog,
-      handleChange, handlePictureCardPreview, handleRemove, handleUpdateProduct, addSpecification, removeSpecification,
-      showCommentForm, commentContent, commentScore, handleCreateComment, allColumns, associatedColumns, isColumnDialogVisible, isColumnLoading, selectedColumn, columnProducts, showColumnProducts, goToProductDetail,
-      comments, sortOption, formatTime, fetchComments, fetchCommentsBySort,
-      replyDialogVisible, subCommentsLoading, currentParentComment, subComments, replyContent, openReplyDialog, handlePostReply,
-      handleLikeComment, handleDeleteComment, currentUserId,
-      currentIndex,
-      handleSort,
-    };
-  },
-});
+// 删除商品
+async function deleteProduct() {
+  try {
+    await ElMessageBox.confirm('确定删除该商品？', '提示', { type: 'warning' })
+    const res = await deleteTheProduct(productId)
+    if (res.data.code == 200) {
+      ElMessage.success('已删除')
+      router.push('/home/all-products')
+    }
+  } catch {}
+}
+
+// 打开编辑弹窗
+function openEditDialog() {
+  editForm.value = { ...product.value }
+  editSpecs.value = specifications.value.map(s => ({ item: s.item, value: s.value }))
+  fileList.value = (product.value.cover || []).map((url, i) => ({
+    name: `img${i}`, url, uid: Date.now() + i, status: 'success'
+  }))
+  showEditDialog.value = true
+}
+
+// 图片上传
+async function handleUpload(file: UploadFile, list: UploadFile[]) {
+  if (!file.raw) return
+  try {
+    const res = await getImage(file.raw)
+    if (res?.code === '200') {
+      file.url = res.data
+      fileList.value = list
+    } else {
+      list.pop()
+      fileList.value = list
+    }
+  } catch { list.pop(); fileList.value = list }
+}
+
+function handleRemove(file: UploadFile) {
+  fileList.value = fileList.value.filter(f => f.uid !== file.uid)
+}
+
+// 保存商品
+async function saveProduct() {
+  const payload = {
+    ...editForm.value,
+    specifications: editSpecs.value,
+    cover: fileList.value.map(f => f.url).filter(Boolean)
+  }
+  try {
+    const res = await updateProductInfo(payload as any)
+    if (res.data.code == 200) {
+      ElMessage.success('保存成功')
+      showEditDialog.value = false
+      loadProduct()
+    }
+  } catch { ElMessage.error('保存失败') }
+}
+
+// 提交评论
+async function submitComment() {
+  if (!sessionStorage.getItem('token')) return ElMessage.error('请先登录')
+  try {
+    const res = await createComment({
+      userId: currentUserId,
+      productId: Number(productId),
+      content: commentContent.value,
+      score: commentScore.value
+    })
+    if (res.data.code == 200) {
+      ElMessage.success('评价成功')
+      commentContent.value = ''
+      commentScore.value = 0
+      showForm.value = false
+      loadComments()
+    }
+  } catch { ElMessage.error('提交失败') }
+}
+
+// 点赞
+async function likeComment(id: number) {
+  try {
+    const res = await likeCommentApi(id, currentUserId)
+    if (res.data.code == 200) loadComments()
+  } catch {}
+}
+
+// 删除评论
+async function delComment(id: number) {
+  try {
+    await ElMessageBox.confirm('删除该评论？', '提示')
+    const res = await deleteComment(id)
+    if (res.data.code == 200) {
+      ElMessage.success('已删除')
+      loadComments()
+    }
+  } catch {}
+}
+
+function formatTime(t: string) {
+  const d = new Date(t)
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`
+}
+
+onMounted(() => {
+  loadProduct()
+  loadStock()
+  loadComments()
+})
 </script>
 
 <style scoped>
-html, body { height: 100%; }
-.product-detail{
-  display: flex;
-  gap: 20px;
-  align-items: flex-start;
-  width: 100%;
-  max-width: 1400px;
+.product-detail-page {
+  max-width: 1200px;
   margin: 0 auto;
-  background: none;          /* 背景图仍在最外层 */
-  box-shadow: none;
-  border-radius: 0;
-}
-.left-scroll{
-  flex: 0 0 58%;        /* 原来 1 → 现在 52% */
-  max-width: 58%;
-  max-height: 100vh;
-  overflow-y: auto;
-  background-color: rgba(255,255,255,.6);
   padding: 20px;
-  border-radius: 8px;
-  box-shadow: 0 4px 8px rgba(0,0,0,.2);
-}
-.right-sticky{
-  flex: 0 0 40%;        /* 原来 360px → 现在 46% */
-  max-width: 40%;
-  position: sticky;
-  top: 20px;
-  width: 360px;              /* 固定宽度，可自己调 */
+  background: #f5f7fa;
+  min-height: 100vh;
 }
 
-.right-sticky .action-area {
-  background: none;              /* 不要背景 */
-  box-shadow: none;              /* 不要阴影 */
-  border: none !important;       /* 所有边框清零 */
-  padding: 0;                    /* 把原内边距也清掉，后面单独给按钮卡片补 */
-}
-.stock-tips {
-  font-size: 12px;
-  color: #999;          /* 淘宝同款灰 */
-  margin-left: 8px;     /* 和数量器隔一点 */
-  white-space: nowrap;  /* 禁止换行 */
-}
-.buy-card {
-  border-radius: 8px;
-  padding: 12px 16px;
-  margin: 12px 0;
-  background-color: rgba(255,255,255,.75);
-  box-shadow: 0 2px 6px rgba(0,0,0,.08);
-}
-/* 让内部一行两端对齐，更淘宝 */
-.buy-card .action-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
-/* 微调小屏响应式 */
-@media (max-width: 1024px){
-  .product-detail{ flex-direction: column; }
-  .right-sticky{ width: 100%; position: static; }
-}
-.pic-and-info{
-  display: flex;
-  gap: 12px;
-}
-.thumb-list{
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 80px;
-}
-.thumb-item{
-  width: 100%;
-  height: 80px;
-  object-fit: cover;
-  border: 2px solid transparent;
-  cursor: pointer;
-  border-radius: 4px;
-}
-.thumb-item.active{
-  border-color: #ff6700;
-}
-.big-img{
-  flex: 1;
-  max-width: 420px;
-}
-.big-img img{
-  width: 100%;
-  height: 420px;
-  object-fit: contain;
-  border-radius: 6px;
-}
-.price-big{
-  font-size: 32px;
-  color: #e60023;
-  font-weight: bold;
-  margin-bottom: 10px;
-}
-.like-heart {
-  cursor: pointer;
-  font-size: 20px;
-  transition: 0.15s;
-}
-
-.like-heart:hover {
-  transform: scale(1.15);
-}
-
-.rating-bottom{
-  margin: 20px 0;
-  text-align: center;
-  font-size: 16px;
-}
-.rating-text{ margin-left: 8px; }
-.product-info { display: flex; justify-content: center; align-items: flex-start; width: 100%; max-width: 1200px; margin: 0 auto 20px auto; background-color: rgba(255, 255, 255, 0.6); padding: 20px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); }
-.product-image { flex: 1; margin-right: 20px; }
-.product-details { flex: 2; margin-left: 20px; }
-.product-details h1 { font-size: 2.5em; margin-bottom: 10px; color: #333; }
-.price { font-size: 24px; font-weight: bold; color: #e60023; margin-bottom: 10px; }
-.rating { color: goldenrod; font-size: 1.1em; margin-bottom: 10px; }
-.description, .detail { margin: 10px 0; line-height: 1.6; color: #555; }
-.product-details h3 { margin-top: 20px; margin-bottom: 10px; color: #333; }
-.product-details ul { list-style: none; padding: 0; }
-.product-details li { margin-bottom: 5px; color: #666; }
-.comment-area { display: flex; gap: 20px; margin-top: 20px; margin-bottom: 20px; }
-.action-area { display: flex; justify-content: center; align-items: center; flex-direction: column; background-color: rgba(255, 255, 255, 0.6); padding: 20px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); width: 100%; max-width: 1200px; }
-.customer-actions-group, .manager-actions-group { display: flex; flex-direction: column; align-items: center; width: 100%; margin-bottom: 15px; }
-.stock-display { font-size: 1.2em; font-weight: bold; color: white; text-shadow: 1px 1px 2px rgba(0,0,0,0.7); margin-bottom: 15px; }
-.action-row { display: flex; align-items: center; gap: 20px; margin-bottom: 15px; }
-.action-row .el-input-number { width: 150px; }
-.action-row .el-button { padding: 10px 20px; font-size: 1em; }
-.management-buttons { margin-top: 10px; }
-.product-form .el-form-item { margin-bottom: 20px; }
-.specification-item { display: flex; align-items: center; margin-bottom: 10px; gap: 10px; }
-.dialog-image { max-width: 100%; height: auto; display: block; }
-.create-comment-box { background-color: rgba(255, 255, 255, 0.7); padding: 20px; margin-top: 20px; border-radius: 8px; width: 100%; max-width: 800px; }
-.custom-black-button { background-color: #000 !important; border-color: #000 !important; color: white !important; }
-.comment-form .el-form-item__label { color: #333; }
-.btn-camel { background-color: #7b6b4d !important; color: #ffffff !important; border-color: #7b6b4d !important; }
-.btn-camel:hover { background-color: #5f543d !important; border-color: #5f543d !important; }
-.cover-carousel { margin: 20px 0; border-radius: 8px; overflow: hidden; }
-.carousel-image { width: 100%; height: 400px; object-fit: contain; border-radius: 8px; user-select: none; pointer-events: none; }
-.no-image-placeholder { width: 100%; height: 400px; background-color: #f5f7fa; display: flex; align-items: center; justify-content: center; color: #909399; border-radius: 8px; }
-.columns-section { margin-top: 20px; }
-.column-tag.clickable { cursor: pointer; margin-right: 8px; margin-bottom: 8px; transition: all 0.2s; }
-.column-tag.clickable:hover { transform: scale(1.08); }
-.dialog-book-list { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; max-height: 60vh; overflow-y: auto; padding: 10px; }
-.product-card-small { width: 140px; cursor: pointer; transition: transform 0.2s ease; }
-.product-card-small:hover { transform: scale(1.05); }
-.product-image-small img { width: 100%; height: 150px; object-fit: cover; }
-.product-title-small { font-size: 13px; margin: 6px 0 0 0; text-align: center; }
-
-/* 新增的评论区样式 */
-.like-icon {
-  display: inline-flex;
-  align-items: center;
-  cursor: pointer;
-  transition: transform 0.2s ease;
-}
-
-.like-icon:hover {
-  transform: scale(1.15);
-}
-
-.like-icon.active svg {
-  transform: scale(1.1);
-}
-
-.comments-section-card { width: 100%; max-width: 1200px; margin-top: 20px; background-color: rgba(255, 255, 255, 0.8); }
-.comments-header { display: flex; justify-content: space-between; align-items: center; }
-.sort-select-wrapper { margin-left: auto; }
-.sort-select { width: 140px; }
-.comment-list { display: flex; flex-direction: column; gap: 15px; padding: 10px 0; }
-.comment-card { border-bottom: 1px solid #eee; padding-bottom: 15px; }
-.comment-card:last-child { border-bottom: none; }
-.comment-main { display: flex; gap: 15px; }
-.comment-avatar { flex-shrink: 0; }
-.comment-content { flex-grow: 1; }
-.username { font-weight: bold; }
-.comment-time { font-size: 0.8em; color: #909399; }
-.score-like-row { display: flex; align-items: center; gap: 20px; margin: 5px 0; }
-.comment-text-body { margin: 8px 0; }
-.comment-actions { text-align: right; margin-top: 10px; }
-.parent-comment-in-dialog { background-color: #f9f9f9; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
-.sub-comments-container { min-height: 150px; max-height: 40vh; overflow-y: auto; padding-right: 10px; }
-.sub-comment-item { display: flex; gap: 10px; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid #f0f0f0; }
-.sub-comment-item:last-child { border-bottom: none; }
-.sub-comment-content { flex: 1; }
-.sub-comment-username { font-weight: bold; }
-.sub-comment-text { margin: 4px 0; }
-.sub-comment-time { font-size: 0.8em; color: #909399; text-align: right; }
-.reply-form { margin-top: 20px; }
-/* -------------- 下拉按钮 -------------- */
-.btn-sort {
-  background-color: #ffffff !important;   /* 纯白底 */
-  color: #606266 !important;            /* 字用 Element 默认灰 */
-  border: none !important;              /* 彻底去掉边框 */
-  padding: 6px 12px;                    /* 让文字和箭头更紧凑 */
-  font-size: 14px;
-  line-height: 1;
-  box-shadow: none !important;
-}
-
-/* 评论区头部整体布局：评分居中偏左 */
-.comments-header{
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;   /* 先靠左排列 */
-  gap: 16px;
-}
-/* 让评分星星独占一块弹性宽度，实现“居中偏左” */
-.comments-header h2 + .el-rate{
-  flex: 1;                      /* 把剩余空间占满 */
-  display: flex;
-  justify-content: center;      /* 在其独占行里居中 */
-  margin-left: -4%;             /* 再往左偏移一点，视觉效果“偏左” */
-}
-/* 在 scoped 下使用深度选择器，覆盖 Element Plus 下拉项的 hover/active/focus */
-::v-deep(.el-dropdown-menu__item),
-::v-deep(.el-dropdown-item) {
-  background-color: #ffffff !important; /* 纯白底 */
-  color: #606266 !important;            /* 默认灰字 */
-}
-
-/* 悬停 / 聚焦 / 激活 状态：浅羊驼底 + 深羊驼字 */
-::v-deep(.el-dropdown-menu__item:hover),
-::v-deep(.el-dropdown-item:hover),
-::v-deep(.el-dropdown-menu__item:focus),
-::v-deep(.el-dropdown-item:focus),
-::v-deep(.el-dropdown-menu__item.is-active),
-::v-deep(.el-dropdown-item.is-active),
-::v-deep(.el-dropdown-menu__item.el-dropdown-menu__item--hover),
-::v-deep(.el-dropdown-item.el-dropdown-item--hover) {
-  background-color: #f5f1eb !important; /* 浅羊驼 */
-  color: #7b6b4d !important;            /* 深羊驼 */
-}
-
-/* 禁用默认蓝色文字阴影/边框（如果有的话） */
-::v-deep(.el-dropdown-menu__item),
-::v-deep(.el-dropdown-item) {
-  box-shadow: none !important;
-  border-color: transparent !important;
-}
-
-/* 如果菜单项内含 Icon，让 Icon 跟随文字颜色 */
-::v-deep(.el-dropdown-menu__item .el-icon),
-::v-deep(.el-dropdown-item .el-icon) {
-  color: currentColor !important;
-  fill: currentColor !important;
-}
-
-
- html, body { height: 100%; margin: 0; padding: 0; }
-
-.product-detail{
-  display: flex;
-  gap: 20px;
-  align-items: flex-start;
-  width: 100%;
-  max-width: 1400px;
-  margin: 30px auto 50px; /* 增加上下边距 */
-  background: none;
-  box-shadow: none;
-  border-radius: 0;
-  min-height: calc(100vh - 100px); /* 保证最小高度 */
-}
-
-/* 左侧区域 */
-.left-scroll{
-  flex: 0 0 58%;
-  max-width: 58%;
-  max-height: calc(100vh - 100px); /* 调整最大高度 */
-  overflow-y: auto;
-  background-color: rgba(255,255,255,.6);
-  padding: 20px;
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0,0,0,.15);
-  margin-top: 20px; /* 与右侧对齐 */
-}
-
-/* 右侧固定区域 - 改为淘宝样式 */
-.right-sticky{
-  flex: 0 0 40%;
-  max-width: 40%;
-  position: sticky;
-  top: 30px; /* 调整粘性位置 */
-  width: 360px;
-  margin-top: 20px;
-}
-
-.right-sticky .action-area {
-  background: #fff;
-  border: 1px solid #e5e5e5;
-  border-radius: 8px;
-  padding: 20px;
-  box-shadow: 0 2px 10px rgba(0,0,0,.08);
-}
-
-/* 右侧标题 */
-.right-title {
-  font-size: 18px;
-  font-weight: bold;
-  color: #333;
-  margin: 0 0 15px 0;
-  line-height: 1.4;
-  border-bottom: 1px solid #f0f0f0;
-  padding-bottom: 10px;
-}
-
-/* 价格区域 - 淘宝样式 */
-.price-big {
-  font-size: 28px;
-  color: #fff !important; /* 白色文字 */
-  font-weight: bold;
+.back-bar {
   margin-bottom: 20px;
-  background-color: #333; /* 深灰色背景 */
-  padding: 12px 16px;
-  border-radius: 6px;
-  text-align: center;
-  width: 100%;
-  box-sizing: border-box;
-}
-/* 购买卡片样式调整 */
-.buy-card {
-  border-radius: 8px;
-  padding: 16px;
-  margin: 16px 0;
-  background-color: #f9f9f9;
-  border: 1px solid #eee;
-  box-shadow: 0 1px 3px rgba(0,0,0,.05);
-
-  width: 600px;       /* 卡片变长 */
-  max-width: 100%;    /* 自适应屏幕 */
-  margin-left: 0;     /* 靠左对齐 */
 }
 
-/* 按钮容器 */
-.buy-card .action-row {
+.main-content {
   display: flex;
-  flex-direction: column; /* 垂直排列 */
-  gap: 16px;
-  width: 100%;
-}
-
-/* 数量选择器行 */
-.quantity-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  margin-bottom: 10px;
-}
-
-/* 库存提示 */
-.stock-tips {
-  font-size: 12px;
-  color: #ff5500; /* 橙色醒目 */
-  margin-left: 8px;
-  white-space: nowrap;
-  font-weight: bold;
-}
-
-/* 加入购物车按钮样式 */
-.add-to-cart-btn {
-  width: 100%;           /* 长条效果 */
-  background-color: #121212; /* 黑色背景 */
-  color: #fff;           /* 白色文字 */
-  border: none;
-  border-radius: 6px;
-  padding: 12px 0;
-  font-size: 16px;
-  font-weight: 500;
-  transition: all 0.3s;
-}
-
-.add-to-cart-btn:hover {
-  background-color:  #ffcc00 !important;
-  border-color:  #ffcc00 !important;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(255,103,0,.2);
-}
-
-
-/* 管理员样式调整 */
-.manager-actions-group {
+  gap: 40px;
   background: #fff;
-  padding: 15px;
-  border-radius: 6px;
-  border: 1px solid #e5e5e5;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
 }
 
-.stock-display {
-  font-size: 16px;
-  font-weight: bold;
-  color: #333;
-  margin-bottom: 15px;
-  padding: 10px;
+/* 图片区 */
+.gallery-section {
+  flex: 0 0 400px;
+}
+
+.main-image {
+  position: relative;
+  width: 400px;
+  height: 400px;
+  border-radius: 8px;
+  overflow: hidden;
   background: #f5f5f5;
-  border-radius: 4px;
 }
 
-.stock-control {
+.main-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.quality-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: linear-gradient(135deg, #ff9500, #ff5e3a);
+  color: #fff;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+
+.thumb-list {
   display: flex;
-  flex-direction: column;
-  gap: 12px;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.thumb {
+  width: 60px;
+  height: 60px;
+  border-radius: 6px;
+  overflow: hidden;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: border-color 0.2s;
+}
+
+.thumb.active {
+  border-color: #ff9500;
+}
+
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 信息区 */
+.info-section {
+  flex: 1;
+}
+
+.title {
+  font-size: 24px;
+  font-weight: 600;
+  color: #303133;
+  margin: 0 0 20px;
+  line-height: 1.4;
+}
+
+.price-box {
+  background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+  color: #fff;
+  padding: 15px 20px;
+  border-radius: 8px;
   margin-bottom: 20px;
 }
 
-.management-buttons {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+.price-box .symbol {
+  font-size: 18px;
 }
 
-/* 响应式调整 */
-@media (max-width: 1024px){
-  .product-detail{
-    flex-direction: column;
-    margin: 20px auto;
-  }
-  .left-scroll, .right-sticky{
-    max-width: 100%;
-    width: 100%;
-  }
-  .right-sticky{
-    position: static;
-    margin-top: 30px;
-  }
+.price-box .price {
+  font-size: 32px;
+  font-weight: 700;
 }
 
-/* 图片部分保持原样 */
-.pic-and-info{
-  display: flex;
-  gap: 12px;
-  margin-bottom: 25px;
+.rating {
+  margin-bottom: 20px;
 }
 
-.thumb-list{
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 80px;
+.info-item {
+  margin-bottom: 20px;
 }
 
-.thumb-item{
-  width: 100%;
-  height: 80px;
-  object-fit: cover;
-  border: 2px solid transparent;
-  cursor: pointer;
-  border-radius: 4px;
+.info-item label {
+  display: block;
+  font-size: 14px;
+  color: #909399;
+  margin-bottom: 8px;
 }
 
-.thumb-item.active{
-  border-color: #ff6700;
-}
-
-.big-img{
-  flex: 1;
-  max-width: 420px;
-}
-
-.big-img img{
-  width: 100%;
-  height: 420px;
-  object-fit: contain;
-  border-radius: 6px;
-}
-
-/* 商品信息区域 */
-.product-meta {
-  background: #fff;
-  padding: 20px;
-  border-radius: 8px;
-  margin-bottom: 25px;
-  border: 1px solid #e5e5e5;
-}
-
-.product-meta h1 {
-  font-size: 24px;
-  color: #333;
-  margin: 0 0 15px 0;
-  border-bottom: 1px solid #f0f0f0;
-  padding-bottom: 10px;
-}
-
-.product-meta .description,
-.product-meta .detail {
-  color: #666;
+.info-item p {
+  color: #606266;
   line-height: 1.6;
-  margin: 10px 0;
+  margin: 0;
+}
+
+.specs label {
+  display: block;
+  font-size: 14px;
+  color: #909399;
+  margin-bottom: 10px;
+}
+
+.spec-grid {
+  background: #f9f9f9;
+  border-radius: 8px;
+  padding: 15px;
+}
+
+.spec-row {
+  display: flex;
   padding: 8px 0;
   border-bottom: 1px dashed #eee;
 }
 
-/* 评论区样式调整 */
-.comments-section-card {
-  width: 100%;
-  margin-top: 25px;
-  background-color: #fff;
-  border: 1px solid #e5e5e5;
+.spec-row:last-child {
+  border-bottom: none;
 }
 
-.comments-header {
+.spec-name {
+  width: 100px;
+  color: #909399;
+  flex-shrink: 0;
+}
+
+.spec-value {
+  color: #303133;
+}
+
+/* 操作区 */
+.actions {
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid #eee;
+}
+
+.qty-row {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.stock-tip {
+  color: #ff6b6b;
+  font-size: 13px;
+}
+
+.cart-btn {
+  width: 100%;
+  height: 50px;
+  font-size: 16px;
+  border-radius: 25px;
+}
+
+.admin-actions {
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid #eee;
+}
+
+.stock-row {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 15px;
+}
+
+.btn-row {
+  display: flex;
+  gap: 10px;
+}
+
+/* 评论区 */
+.comments-section {
+  background: #fff;
+  margin-top: 30px;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+}
+
+.section-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.section-header h2 {
+  font-size: 18px;
+  margin: 0;
+}
+
+.comment-form {
+  background: #f9f9f9;
+  padding: 20px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+.form-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 15px;
+}
+
+.comment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.comment-item {
+  display: flex;
+  gap: 15px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.comment-item:last-child {
+  border-bottom: none;
+}
+
+.comment-body {
+  flex: 1;
+}
+
+.comment-top {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 5px;
+}
+
+.username {
+  font-weight: 500;
+  color: #303133;
+}
+
+.time {
+  color: #909399;
+  font-size: 13px;
+}
+
+.comment-text {
+  color: #606266;
+  line-height: 1.6;
+  margin: 10px 0;
+}
+
+.comment-footer {
+  display: flex;
+  align-items: center;
   gap: 15px;
 }
 
-/* 保持原有其他样式不变 */
-.like-heart {
+.like {
   cursor: pointer;
-  font-size: 20px;
-  transition: 0.15s;
+  font-size: 14px;
+  color: #909399;
+  transition: color 0.2s;
 }
 
-.like-heart:hover {
-  transform: scale(1.15);
+.like:hover {
+  color: #ff6b6b;
 }
 
-.rating-bottom{
-  margin: 20px 0;
-  text-align: center;
-  font-size: 16px;
+/* 编辑弹窗 */
+.spec-edit {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
 }
-.rating-text{ margin-left: 8px; }
 
-/* ... 其他已有样式保持不变 ... */
-
+/* 响应式 */
+@media (max-width: 900px) {
+  .main-content {
+    flex-direction: column;
+  }
+  
+  .gallery-section {
+    flex: none;
+    width: 100%;
+  }
+  
+  .main-image {
+    width: 100%;
+    height: 300px;
+  }
+}
 </style>
-
-

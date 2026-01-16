@@ -114,7 +114,7 @@ const router = createRouter({
     routes: [
         {
             path: '/',
-            redirect: '/home/login', // 保留这一个重定向规则
+            redirect: '/login', // 重定向到登录页
         },
         {
             path: '/login',
@@ -134,9 +134,12 @@ const router = createRouter({
         },
         {
             path: '/home',
-            redirect: '/dashboard', // 访问 home 时重定向到 dashboard
             component: () => import('../views/Home.vue'),
             children: [
+                {
+                    path: '', // 默认子路由，访问 /home 时显示
+                    redirect: 'all-products' // 重定向到商品列表
+                },
                 {
                     path: 'dashboard', // 子路由路径，去掉前导斜杠
                     name: 'Dashboard',
@@ -313,26 +316,35 @@ const router = createRouter({
 });
 
 // 路由导航守卫
-router.beforeEach((to, _, next) => {
+router.beforeEach((to, from, next) => {
+    console.log('=== 路由守卫 ===')
+    console.log('从:', from.path, '到:', to.path)
+    
     const token = sessionStorage.getItem('token');
+    console.log('Token 存在:', !!token)
 
     if (to.meta.title) document.title = to.meta.title;
 
     if (token) {
+        console.log('有 token，允许访问')
         next();
     }
     else {
+        console.log('无 token，检查公开页面...')
         // 游客访问公开页面
         if (to.meta.public) {
+            console.log('公开页面，允许访问')
             return next();
         }
 
         // 允许跳登录注册
         if (to.path === '/login' || to.path === '/register') {
+            console.log('登录/注册页面，允许访问')
             return next();
         }
 
         // 其他必须登录
+        console.log('需要登录，重定向到登录页')
         next('/login');
     }
 });

@@ -39,6 +39,7 @@ type productInfo = {
     cover?: string[];
     detail: string;
     specifications:Specification[];
+    columnIds?: number[]; // 添加分类ID字段
 
     // bookTitle: string,
     // subtitle: string,
@@ -71,16 +72,33 @@ type StockPile = {
 }
 
 export const createProduct = (productInfo: productInfo) => {
+    console.log('🌐 ========== createProduct API 调用 ==========');
+    console.log('📦 请求数据:', JSON.stringify(productInfo, null, 2));
+    
     // 使用反引号来构建 URL
     const token = sessionStorage.getItem('token'); // 从 sessionStorage 获取 token
+    console.log('🔑 Token:', token ? '✅ 存在' : '❌ 不存在');
+    console.log('🎯 请求 URL:', `${PRODUCT_MODULE}/`);
+    
     return axios.post(`${PRODUCT_MODULE}/`, productInfo, {
         headers: {
             'Content-Type': 'application/json',
             'token': token // 使用 'token' 作为请求头
         }
     }).then(res => {
-        console.log("createRes:",res);
+        console.log("✅ createProduct 响应成功:", res);
+        console.log("  - 状态码:", res.status);
+        console.log("  - 响应数据:", res.data);
+        console.log('==========================================');
         return res;
+    }).catch(error => {
+        console.error("❌ createProduct 请求失败:", error);
+        console.error("  - 错误类型:", error?.name || 'Unknown');
+        console.error("  - 错误信息:", error?.message || 'No message');
+        console.error("  - 响应状态:", error?.response?.status);
+        console.error("  - 响应数据:", error?.response?.data);
+        console.log('==========================================');
+        throw error;
     });
 };
 
