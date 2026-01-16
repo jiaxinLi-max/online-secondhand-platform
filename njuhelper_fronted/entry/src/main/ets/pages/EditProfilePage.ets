@@ -4,6 +4,7 @@ import promptAction from '@ohos.promptAction';
 import {  UserApi} from '../api/UserApi';
 //import { ApiResponse } from '../model/Response';
 import { UserInfoRequest} from '../model/User';
+import { BASE_URL, UPLOAD_URL } from '../config';
 
 // 用户信息类型
 interface UserInfo {
@@ -46,7 +47,6 @@ struct EditProfilePage {
   @State message: string = '';
   @State isLoading: boolean = false;
 
-  private readonly BASE_URL: string = "http://localhost:8080/api/accounts";
   private token: string = '';
   private currentUsername: string = '';
   private originalUserInfo: UserInfo | null = null;

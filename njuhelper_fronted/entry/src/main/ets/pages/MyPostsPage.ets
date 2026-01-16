@@ -5,6 +5,7 @@ import http from '@ohos.net.http';
 import promptAction from '@ohos.promptAction';
 import { Post } from '../model/Post'; // 假设 Post 模型路径正确
 import { UserInfo } from '../model/User';
+import { BASE_URL, UPLOAD_URL } from '../config';
 // 假设 ServerResponse 结构在全局或本文件顶部
 class ServerResponse<T> {
   code: string | number = "";
@@ -23,10 +24,9 @@ struct MyPostsPage {
   @State errorMessage: string = '';
   @State isLoadingUser: boolean = true;
 
-  private readonly BASE_IP: string = "http://localhost:8080";
   // 【新接口应用】：获取当前用户发布的帖子列表
-  private readonly MY_POSTS_URL: string = `${this.BASE_IP}/api/products/my`;
-  private readonly USER_DETAIL_URL: string = `${this.BASE_IP}/api/accounts`;
+  private readonly MY_POSTS_URL: string = `${this.BASE_URL}/api/products/my`;
+  private readonly USER_DETAIL_URL: string = `${this.BASE_URL}/api/accounts`;
 
   aboutToAppear() {
     // 首次进入页面，先尝试获取 ID，然后加载帖子
