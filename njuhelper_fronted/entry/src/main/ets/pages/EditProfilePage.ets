@@ -4,7 +4,6 @@ import promptAction from '@ohos.promptAction';
 import {  UserApi} from '../api/UserApi';
 //import { ApiResponse } from '../model/Response';
 import { UserInfoRequest} from '../model/User';
-import { BASE_URL, UPLOAD_URL } from '../config';
 
 // 用户信息类型
 interface UserInfo {
@@ -47,6 +46,7 @@ struct EditProfilePage {
   @State message: string = '';
   @State isLoading: boolean = false;
 
+  private readonly BASE_URL: string = "http://localhost:8080/api/accounts";
   private token: string = '';
   private currentUsername: string = '';
   private originalUserInfo: UserInfo | null = null;
@@ -86,7 +86,7 @@ struct EditProfilePage {
   private async fetchUserInfo() {
     const httpRequest = http.createHttp();
     try {
-      const res = await httpRequest.request(`${BASE_URL}/${this.currentUsername}`, {
+      const res = await httpRequest.request(`${this.BASE_URL}/${this.currentUsername}`, {
         method: http.RequestMethod.GET,
         header: { token: this.token },
         expectDataType: http.HttpDataType.STRING
@@ -122,7 +122,7 @@ struct EditProfilePage {
   private async updateUserInfo(params: UpdateUserParams): Promise<ApiResponse> {
     const httpRequest = http.createHttp();
     try {
-      const res = await httpRequest.request(BASE_URL, {
+      const res = await httpRequest.request(this.BASE_URL, {
         method: http.RequestMethod.PUT,
         header: {
           'Content-Type': 'application/json',

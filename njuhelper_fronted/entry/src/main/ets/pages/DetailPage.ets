@@ -2,7 +2,6 @@ import router from '@ohos.router';
 import promptAction from '@ohos.promptAction';
 import http from '@ohos.net.http';
 import { Post } from '../model/Post';
-import { BASE_URL, UPLOAD_URL } from '../config';
 
 // 服务器响应数据结构
 class ServerResponse<T> {
@@ -61,7 +60,8 @@ class PaymentData {
 @Entry
 @Component
 struct DetailPage {
-  private readonly PRODUCTS_API_URL: string = `${this.BASE_URL}/api/products`;
+  private readonly BASE_IP: string = "http://localhost:8080";
+  private readonly PRODUCTS_API_URL: string = `${this.BASE_IP}/api/products`;
   @State token: string = AppStorage.Get<string>('token') || '';
   @State postId: string = '';
   @State postDetail: Post | null = null;
