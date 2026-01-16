@@ -97,7 +97,7 @@ public class Account {
         accountVO.setAddressBook(this.addressBook);
         accountVO.setAlipayId(this.alipayId);
         accountVO.setCode(this.code);
-        accountVO.setCode(this.contact_info);
+        accountVO.setContact_info(this.contact_info);
         return  accountVO;
     }
 }
