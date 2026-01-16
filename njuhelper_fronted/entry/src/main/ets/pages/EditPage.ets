@@ -6,7 +6,7 @@ import { Post, PostRequest } from '../model/Post';
 import { photoAccessHelper } from '@kit.MediaLibraryKit';
 import fs from '@ohos.file.fs';
 
-import { BASE_URL, UPLOAD_URL } from '../config';
+
 class ServerResponse<T> {
   code: string | number = "";
   msg: string | null = null;
@@ -26,8 +26,7 @@ struct EditPage {
 
   private readonly BASE_IP: string = "http://localhost:8080";
   private readonly PRODUCTS_URL: string = `${this.BASE_IP}/api/products`;
-  // private readonly UPLOAD_IMAGE_URL: string = `http://localhost:8080/api/images`;
-  private readonly UPLOAD_IMAGE_URL: string = `${BASE_URL}/images`;
+  private readonly UPLOAD_IMAGE_URL: string = `http://localhost:8080/api/images`;
   // -----------------------
   // 1. 状态和数据存储 (表单绑定)
   // -----------------------
