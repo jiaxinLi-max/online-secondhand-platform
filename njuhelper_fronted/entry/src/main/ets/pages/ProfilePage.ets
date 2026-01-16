@@ -3,6 +3,7 @@ import router from '@ohos.router';
 import http from '@ohos.net.http';
 import promptAction from '@ohos.promptAction';
 
+import { BASE_URL, UPLOAD_URL } from '../config';
 // 用户信息接口
 interface UserInfo {
   username: string;
@@ -31,7 +32,8 @@ struct ProfilePage {
   @State message: string = '';
   @State isLoading: boolean = true;
 
-  private readonly BASE_URL: string = "http://192.168.3.66:8080/api/accounts";
+  //private readonly BASE_URL: string = "http://192.168.3.66:8080/api/accounts";
+  private readonly BASE_URL: string = `${BASE_URL}/accounts`;
 
   // 获取本地存储的 token 和用户名
   private token: string = AppStorage.Get<string>('token') || '';

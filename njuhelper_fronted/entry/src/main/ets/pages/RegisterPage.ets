@@ -739,7 +739,7 @@ import promptAction from '@ohos.promptAction';
 import picker from '@ohos.file.picker'; // 1. 改用文件选择器
 import fs from '@ohos.file.fs';       // 2. 用于文件操作
 import util from '@ohos.util';
-
+import { BASE_URL, UPLOAD_URL } from '../config';
 // --- 1. 定义数据模型 ---
 
 class RegisterParams {
@@ -786,8 +786,10 @@ struct RegisterPage {
   @State isUploading: boolean = false; // 上传状态锁
 
   // 接口地址
-  private readonly BASE_URL: string = "http://192.168.3.66:8080/api/accounts";
-  private readonly UPLOAD_URL: string = "http://192.168.3.66:8080/api/images";
+  // private readonly BASE_URL: string = "http://192.168.3.66:8080/api/accounts";
+  // private readonly UPLOAD_URL: string = "http://192.168.3.66:8080/api/images";
+  private readonly BASE_URL: string = `${BASE_URL}/accounts`; // 现在的写法
+  private readonly UPLOAD_URL: string = UPLOAD_URL;
 
   build() {
     Column() {

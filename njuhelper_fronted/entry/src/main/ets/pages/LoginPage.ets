@@ -1,7 +1,7 @@
 import router from '@ohos.router';
 import http from '@ohos.net.http';
 import promptAction from '@ohos.promptAction';
-
+import { BASE_URL, UPLOAD_URL } from '../config';
 // 1. 定义请求参数类型
 class LoginParams {
   username: string = '';
@@ -27,7 +27,9 @@ struct LoginPage {
 
   // 【核心修改】IP 地址必须和你注册成功时的一致！
   // 根据你上一次成功的截图，应该是这个：
-  private readonly BASE_URL = "http://192.168.56.1:8080/api/accounts/login";
+  //private readonly BASE_URL = "http://192.168.56.1:8080/api/accounts/login";
+  private readonly BASE_URL :string = `${BASE_URL}/accounts/login`;
+
 
   build() {
     Column() {
