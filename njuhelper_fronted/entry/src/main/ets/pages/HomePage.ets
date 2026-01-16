@@ -23,7 +23,7 @@ struct HomePage {
 
   @State token: string = AppStorage.Get<string>('token') || '';
 
-  private readonly GET_PRODUCTS_URL: string = `${this.BASE_URL}/api/products`;
+  private readonly GET_PRODUCTS_URL: string = `${BASE_URL}/api/products`;
 
   aboutToAppear() {
     this.loadPosts();

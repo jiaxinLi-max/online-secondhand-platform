@@ -86,7 +86,7 @@ struct EditProfilePage {
   private async fetchUserInfo() {
     const httpRequest = http.createHttp();
     try {
-      const res = await httpRequest.request(`${this.BASE_URL}/${this.currentUsername}`, {
+      const res = await httpRequest.request(`${BASE_URL}/${this.currentUsername}`, {
         method: http.RequestMethod.GET,
         header: { token: this.token },
         expectDataType: http.HttpDataType.STRING
@@ -122,7 +122,7 @@ struct EditProfilePage {
   private async updateUserInfo(params: UpdateUserParams): Promise<ApiResponse> {
     const httpRequest = http.createHttp();
     try {
-      const res = await httpRequest.request(this.BASE_URL, {
+      const res = await httpRequest.request(BASE_URL, {
         method: http.RequestMethod.PUT,
         header: {
           'Content-Type': 'application/json',
