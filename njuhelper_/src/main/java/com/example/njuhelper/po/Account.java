@@ -55,6 +55,14 @@ public class Account {
     @Column(name = "location")  //数据库  下划线
     private String location;
 
+    @Basic
+    @Column(name = "contact_info")
+    private String contact_info;
+
+    @Basic
+    @Column(name = "code")
+    private String code;
+
     //积分模块
     @Basic
     @Column(name="score")
@@ -88,6 +96,8 @@ public class Account {
         accountVO.setGrade(this.grade);
         accountVO.setAddressBook(this.addressBook);
         accountVO.setAlipayId(this.alipayId);
+        accountVO.setCode(this.code);
+        accountVO.setCode(this.contact_info);
         return  accountVO;
     }
 }

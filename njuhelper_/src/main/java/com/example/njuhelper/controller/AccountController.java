@@ -65,4 +65,6 @@ public class AccountController {
     public Response<String> updateDegree(@PathVariable(value="userId")Integer userId){
         return Response.buildSuccess(accountService.updateDegree(userId));
     }
+
+
 }
