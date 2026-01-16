@@ -21,8 +21,6 @@ public class Order {
     @Column(name = "order_id")
     private Integer orderId;
 
-    @Column(name = "alipay_trade_no")
-    private String alipayTradeNo;
 
     @ManyToOne
     @JoinColumn(name = "seller_id", nullable = false)
@@ -64,21 +62,14 @@ public class Order {
     @Column(name = "pay_time")
     private String payTime;
 
-    /** 商家侧转账唯一订单号 (用于防止重复转账) */
-    @Column(name = "transfer_out_biz_no", length = 64)
-    private String transferOutBizNo;
+    @Basic
+    @Column(name = "buyer_check", nullable = false)
+    private Boolean buyerCheck = false;
 
-    /** 支付宝返回的转账单号 (order_id) */
-    @Column(name = "alipay_transfer_id", length = 64)
-    private String alipayTransferId;
+    @Basic
+    @Column(name = "seller_check", nullable = false)
+    private Boolean sellerCheck = false;
 
-    /** 转账状态 (如 TRANSFER_PENDING, TRANSFER_SUCCESS, TRANSFER_FAILED) */
-    @Column(name = "transfer_status", length = 30)
-    private String transferStatus;
-
-    /** 转账完成时间 */
-    @Column(name = "transfer_time")
-    private Timestamp transferTime;
 
     public OrderVO toVO(){
         OrderVO orderVO = new OrderVO();
@@ -87,8 +78,8 @@ public class Order {
         orderVO.setBuyer_id(this.buyer.getId());
         orderVO.setProduct_id(this.product.getId());
         orderVO.setQuantity(this.quantity);
-        orderVO.setTotalAmount(this.totalAmount);
-        orderVO.setShippingAddress(this.address);
+        orderVO.setTotal_amount(this.totalAmount);
+        orderVO.setInformation(this.address);
         orderVO.setPayment_method(this.paymentMethod);
         orderVO.setStatus(this.status);
         orderVO.setCreateTime(this.createTime);
