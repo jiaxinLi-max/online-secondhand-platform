@@ -1,8 +1,10 @@
 package com.example.njuhelper.service;
 
 import com.example.njuhelper.vo.OrderVO;
+import org.springframework.web.bind.annotation.PathVariable;
 
 import javax.persistence.criteria.CriteriaBuilder;
+import java.util.List;
 import java.util.Map;
 
 public interface OrderService {
@@ -10,13 +12,14 @@ public interface OrderService {
 
     Map<String, Object> payOrder(Integer orderId) throws Exception;
 
-    void updateOrderStatus(Integer orderId, String alipayTradeNo, String payTime);
+    String checkByBuyer(@PathVariable Integer orderId);
 
-    /**
-     * 平台向卖家发起转账（交易完成后）
-     * @param orderId 订单ID
-     * @return 转账结果Map
-     * @throws Exception 支付宝API调用异常
-     */
-    Map<String, Object> transferToSeller(Integer orderId) throws Exception;
+    String checkBySeller(@PathVariable Integer orderId);
+
+
+    Map<String, Object> getStatus(Integer orderId);
+
+    List<OrderVO> getMyBuy(Integer buyer_id);
+
+    List<OrderVO> getMySell(Integer seller_id);
 }

@@ -24,6 +24,8 @@ public class AccountVO {
     private String location;
     private String alipayId;
     private List<Address> addressBook;
+    private String code;
+    private String contact_info;
 
 
     //积分模块
@@ -45,6 +47,8 @@ public class AccountVO {
         account.setScore(this.score);
         account.setAddressBook(this.addressBook);
         account.setAlipayId(this.alipayId);
+        account.setCode(this.code);
+        account.setContact_info(this.contact_info);
         return  account;
     }
 }

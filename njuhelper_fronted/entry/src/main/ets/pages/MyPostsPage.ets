@@ -23,7 +23,7 @@ struct MyPostsPage {
   @State errorMessage: string = '';
   @State isLoadingUser: boolean = true;
 
-  private readonly BASE_IP: string = "http://10.54.52.62:8080";
+  private readonly BASE_IP: string = "http://localhost:8080";
   // 【新接口应用】：获取当前用户发布的帖子列表
   private readonly MY_POSTS_URL: string = `${this.BASE_IP}/api/products/my`;
   private readonly USER_DETAIL_URL: string = `${this.BASE_IP}/api/accounts`;
@@ -190,11 +190,10 @@ struct MyPostsPage {
   // 📁 MyPostsPage.ets (build 方法修改，重点关注 GridItem 和 Grid 设置)
 
   build() {
-    // 顶层容器使用 Column { ... }
-    Column( ){
-      // 1. 顶部导航栏 (保持不变)
+    Column() {
+      // 1. 顶部导航栏
       Row() {
-        Text('我的帖子')
+        Text('我的商品')
           .fontSize(25)
           .fontWeight(FontWeight.Bold)
           .fontColor(Color.White)
@@ -218,57 +217,59 @@ struct MyPostsPage {
       .alignItems(VerticalAlign.Center)
       .justifyContent(FlexAlign.SpaceBetween)
 
-      // 2. 主内容区域 (使用条件渲染处理各种状态)
+      // 2. 主内容区域
       if (this.isLoading || this.isLoadingUser) {
-        Column({}) {
+        Column() {
           Text('正在加载您的帖子...').fontColor(Color.Gray).margin({ top: 50 })
         }
         .layoutWeight(1).width('100%').justifyContent(FlexAlign.Center)
 
       } else if (this.errorMessage && this.posts.length === 0) {
-        Column({}) {
+        Column() {
           Text(this.errorMessage).fontColor(Color.Red).margin({ top: 50 })
           Button('重新加载').margin({ top: 20 }).onClick(() => this.fetchUserIdAndLoadPosts())
         }
         .layoutWeight(1).width('100%').justifyContent(FlexAlign.Center)
 
       } else if (this.posts.length === 0) {
-        Column({}) {
+        Column() {
           Text('您还没有发布任何帖子。').margin({ top: 50 })
           Button('去发布').margin({ top: 20 }).onClick(() => router.pushUrl({ url: 'pages/PublishPage', params: { operation: 'create' } }))
         }
         .layoutWeight(1).width('100%').justifyContent(FlexAlign.Center)
 
       } else {
-        // 正常列表展示
-        Row() {
+        // ✅ 正常列表展示（修复：用 Column + layoutWeight 让 Scroll 内容靠上）
+        Column() {
           Scroll() {
             Grid() {
               ForEach(this.posts, (post: Post) => {
                 GridItem() {
                   Column() {
-                    // 1. 图片
-                    Image(post.cover && post.cover.length > 0 ? post.cover[0] : $r('app.media.snackIcon'))
-                      .width(80).height(80).borderRadius(10).objectFit(ImageFit.Cover)
+                    Image(post.cover && post.cover.length > 0 ? post.cover[0] : $r('app.media.default_detail'))
+                      .width(120).height(80).borderRadius(10).objectFit(ImageFit.Cover)
 
-                    // 2. 标题
                     Text(post.title)
                       .fontSize(16).fontWeight(FontWeight.Medium).margin({ top: 5 })
                       .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
 
-                    // 3. 价格
                     Text(`¥${post.price.toFixed(2)}`)
                       .fontSize(14).fontColor(Color.Red).margin({ top: 2 })
 
-                    // 4. 编辑/删除按钮
-                    Text('编辑/删除')
-                      .width(80).height(30).borderRadius(15)
-                      .backgroundColor(Color.Black)
-                      .fontColor(Color.White).fontSize(14).margin({ top: 5 })
-
+                    Row() {
+                      Text('编辑/删除')
+                        .fontColor(Color.White)
+                        .fontSize(14)
+                    }
+                    .width(90)
+                    .height(30)
+                    .backgroundColor(0xF8DE75)
+                    .borderRadius(15)
+                    .margin({ top: 5 })
+                    .alignItems(VerticalAlign.Center)
+                    .justifyContent(FlexAlign.Center)
                   }
                   .width('100%')
-                  // 【关键修改】：显式设置卡片高度，以匹配 HomePage 示例的视觉效果，假设内容总高度约 180vp
                   .height(180)
                   .justifyContent(FlexAlign.Center)
                   .alignItems(HorizontalAlign.Center)
@@ -288,13 +289,14 @@ struct MyPostsPage {
               }, (post: Post) => post.id)
             }
             .columnsTemplate('1fr 1fr')
-            // 【关键修改】：移除 rowsTemplate('auto')，让 GridItem 的高度控制行高
-            .columnsGap(10).rowsGap(10).width('100%').padding(10)
+            .columnsGap(10).rowsGap(10)
+            .width('100%')
+            .padding(10)
           }
-          .layoutWeight(1).width('100%')
+          .width('100%')
         }
+        .layoutWeight(1) // ✅ 关键：撑满剩余空间，Scroll 内容不再垂直居中
         .width('100%')
-        .layoutWeight(1)
       }
     }
     .width('100%').height('100%').backgroundColor('#F5F5F5')
