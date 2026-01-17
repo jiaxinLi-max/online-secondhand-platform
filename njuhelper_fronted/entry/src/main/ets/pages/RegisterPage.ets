@@ -1239,7 +1239,7 @@ struct RegisterPage {
           this.InputBuilder('真实姓名 (必填)', '请输入真实姓名', this.name, (v) => this.name = v)
           this.InputBuilder('密码 (必填)', '请输入密码', this.password, (v) => this.password = v, true)
           this.InputBuilder('确认密码 (必填)', '请再次输入密码', this.confirmPassword, (v) => this.confirmPassword = v, true)
-          this.InputBuilder('Alipay ID (必填)', '请输入支付宝ID', this.alipayId, (v) => this.alipayId = v)
+          //this.InputBuilder('Alipay ID (必填)', '请输入支付宝ID', this.alipayId, (v) => this.alipayId = v)
 
           // 【新增】联系方式
           this.InputBuilder('联系方式 (Contact Info)', '微信号或手机号', this.contact_info, (v) => this.contact_info = v)
