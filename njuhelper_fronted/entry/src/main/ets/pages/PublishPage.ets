@@ -281,6 +281,7 @@ import { Binding } from '@kit.ArkUI';
 import { photoAccessHelper } from '@kit.MediaLibraryKit';
 import fs from '@ohos.file.fs';
 
+import { BASE_URL, UPLOAD_URL } from '../config';
 // ----------------------------------------------------------------------
 // 【新增】定义后端返回结构 (保持和登录页一致的兼容性)
 // ----------------------------------------------------------------------
@@ -343,8 +344,8 @@ struct PublishPage {
 
   // 【新增】基地址和 API 路径
   private readonly BASE_IP = "http://localhost:8080";
-  private readonly USER_DETAIL_URL = `${this.BASE_IP}/api/accounts`;// 假设这个接口需要 username
-  private readonly CREATE_POST_URL: string = `${this.BASE_IP}/api/products`;
+  private readonly USER_DETAIL_URL = `${BASE_URL}/accounts`;// 假设这个接口需要 username
+  private readonly CREATE_POST_URL: string = `${BASE_URL}/products`;
 
   // -----------------------
   // 2. 生命周期：获取用户ID

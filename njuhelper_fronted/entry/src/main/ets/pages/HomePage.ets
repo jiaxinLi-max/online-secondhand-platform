@@ -5,6 +5,8 @@ import { Post, PostRequest } from '../model/Post';
 import promptAction from '@ohos.promptAction';
 import http from '@ohos.net.http';
 
+import { BASE_URL, UPLOAD_URL } from '../config';
+
 class ServerResponse<T> {
   code: string | number = "";
   msg: string | null = null;
@@ -23,7 +25,7 @@ struct HomePage {
   @State token: string = AppStorage.Get<string>('token') || '';
 
   private readonly BASE_IP: string = "http://localhost:8080";
-  private readonly GET_PRODUCTS_URL: string = `${this.BASE_IP}/api/products`;
+  private readonly GET_PRODUCTS_URL: string = `${BASE_URL}/products`;
 
   aboutToAppear() {
     this.loadPosts();
