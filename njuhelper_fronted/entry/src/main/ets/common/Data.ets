@@ -30,12 +30,9 @@ export interface OrderItem {
 
 export interface Order {
   id: number;
-  time: string;
-  total: number;
   items: OrderItem[];
-  status?: string;         // 添加字段
-  address?: string;        // 添加字段
-  payment?: string;        // 添加字段
+  total: number;
+  time: string;
 }
 
 export const accounts: Account[] = [

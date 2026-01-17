@@ -1,11 +1,11 @@
 import http from '@ohos.net.http';
 import promptAction from '@ohos.promptAction';
 import { Order, OrderItem } from '../common/Data';
-import { BASE_URL } from '../config'; // 引入配置
+import { BASE_URL } from '../config';
 
 // --- 接口定义 ---
 
-// 1. API返回的订单结构 (兼容 snake_case 和 camelCase)
+// 1. API返回的订单结构
 interface ApiOrder {
   order_id: string;
   buyer_id: string;
@@ -13,18 +13,18 @@ interface ApiOrder {
   product_id: string;
   quantity: number;
   total_amount: number;
-  create_time: string; // 后端可能返回这个
-  createTime?: string; // 或者这个
-  status: string;
+  create_time: string;
+  createTime?: string;
+  status: 'PENDING' | 'BUYER_CHECKED' | 'SELLER_CHECKED' | 'SUCCEED' | 'FAIL';
   buyer_check: number;
   seller_check: number;
 }
 
-// 2. 本地 UI 订单结构，继承自 Common 的 Order
+// 2. 本地 UI 订单结构
 interface UiOrder extends Order {
   buyerCheck: number;
   sellerCheck: number;
-  originalStatus: string;
+  status: 'PENDING' | 'BUYER_CHECKED' | 'SELLER_CHECKED' | 'SUCCEED' | 'FAIL'; // 明确类型
 }
 
 // 3. 后端通用响应结构
@@ -39,6 +39,9 @@ interface AccountData {
   id: number;
   username: string;
   name: string;
+  avatar?: string;
+  telephone?: string;
+  email?: string;
 }
 
 // 5. 商品简要信息结构
@@ -52,6 +55,12 @@ interface ProductInfo {
 // 6. 扩展 OrderItem 以支持图片
 interface OrderItemWithCover extends OrderItem {
   cover?: string[];
+}
+
+// 7. 订单状态响应
+interface OrderStatusResponse {
+  order_id: string;
+  status: string;
 }
 
 @Entry
@@ -76,7 +85,7 @@ struct OrdersPage {
     if (!timeStr) return '未知时间';
     try {
       const date = new Date(timeStr);
-      if (isNaN(date.getTime())) return timeStr; // 如果解析失败，返回原字符串
+      if (isNaN(date.getTime())) return timeStr;
 
       const year = date.getFullYear();
       const month = (date.getMonth() + 1).toString().padStart(2, '0');
@@ -90,33 +99,38 @@ struct OrdersPage {
     }
   }
 
-  // 监听用户更新
-  onUserUpdated() {
-    this.currentUserId = AppStorage.Get<number>('currentUserId') || 0;
-    if (this.hasUser()) {
-      this.loadOrdersData();
-    }
-  }
-
   hasUser(): boolean {
     return this.currentUserId > 0;
   }
 
-  // --- 核心逻辑：获取当前展示的订单列表 ---
+  // 修改后的 getCurrentDisplayOrders 方法，支持"全部"/"进行中"/"已完成"/"失败"分类
   getCurrentDisplayOrders(): UiOrder[] {
     const sourceList = this.currentTab === 'buyer' ? this.buyerOrders : this.sellerOrders;
 
-    return sourceList.filter(order => {
-      // 判断订单是否已完成 (双方都确认)
-      const isCompleted = (order.buyerCheck === 1 && order.sellerCheck === 1);
+    console.info(`=== 过滤订单 ===`);
+    console.info(`当前Tab: ${this.currentTab}, 子Tab: ${this.subTab}`);
+    console.info(`源订单数量: ${sourceList.length}`);
 
-      if (this.subTab === 'completed') {
-        return isCompleted;
-      } else {
-        return !isCompleted;
+    const filtered = sourceList.filter(order => {
+      const status = order.status.toUpperCase(); // 兼容小写
+      const isCompleted = status === 'SUCCEED';
+      const isFailed = status === 'FAIL';
+
+      switch (this.subTab) {
+        case 'completed':
+          return isCompleted;
+        case 'ongoing':
+          return !isCompleted && !isFailed;
+          return true;
+        default:
+          return true;
       }
     });
+
+    console.info(`过滤后订单数量: ${filtered.length}`);
+    return filtered;
   }
+
 
   build() {
     Column() {
@@ -129,7 +143,7 @@ struct OrdersPage {
       }
       .width('100%')
       .height(56)
-      .backgroundColor('#f6dd84') // 主题色
+      .backgroundColor('#f6dd84')
       .alignItems(VerticalAlign.Center)
       .padding({ left: 15 })
 
@@ -142,7 +156,6 @@ struct OrdersPage {
       .width('100%')
       .padding({ top: 10, bottom: 5 })
 
-      // --- 分割线 ---
       Divider()
         .vertical(false)
         .strokeWidth(1)
@@ -156,11 +169,10 @@ struct OrdersPage {
       }
       .width('100%')
       .backgroundColor(Color.White)
-      .padding({ top: 10, bottom: 10 }) // 增加内边距
+      .padding({ top: 10, bottom: 10 })
       .justifyContent(FlexAlign.SpaceEvenly)
 
       // 4. 内容区域
-      // --- 背景色根据 subTab 变化 ---
       Column() {
         if (!this.hasUser()) {
           this.renderLoginHint();
@@ -171,13 +183,11 @@ struct OrdersPage {
           }
           .width('100%').layoutWeight(1).justifyContent(FlexAlign.Center)
         } else {
-          // 使用封装的 Getter 获取过滤后的列表
           this.renderOrderList(this.getCurrentDisplayOrders());
         }
       }
       .width('100%')
       .layoutWeight(1)
-      // 动态背景色: 进行中为 #F5F5F5, 已完成为稍深的 #EEEEEE
       .backgroundColor(this.subTab === 'ongoing' ? '#F5F5F5' : '#EEEEEE')
     }
     .width('100%')
@@ -195,7 +205,6 @@ struct OrdersPage {
         .fontWeight(this.currentTab === tab ? FontWeight.Bold : FontWeight.Normal)
         .fontColor(this.currentTab === tab ? Color.Black : Color.Gray)
 
-      // 选中指示器
       if (this.currentTab === tab) {
         Row().width(40).height(3).backgroundColor('#f6dd84').margin({ top: 4 })
       }
@@ -213,13 +222,23 @@ struct OrdersPage {
     Text(title)
       .fontSize(14)
       .fontColor(this.subTab === tag ? Color.White : '#666')
-      .backgroundColor(this.subTab === tag ? '#FFB74D' : '#F0F0F0') // 选中橙色，未选中灰色
+      .backgroundColor(this.subTab === tag ? '#FFB74D' : '#F0F0F0')
       .padding({ left: 20, right: 20, top: 6, bottom: 6 })
       .borderRadius(15)
       .onClick(() => {
-        this.subTab = tag;
+        if (this.subTab !== tag) {
+          this.subTab = tag;
+
+          // 添加这两行代码，根据当前Tab创建新数组引用，强制触发UI更新
+          if (this.currentTab === 'buyer') {
+            this.buyerOrders = [...this.buyerOrders];
+          } else {
+            this.sellerOrders = [...this.sellerOrders];
+          }
+        }
       })
   }
+
 
   @Builder renderLoginHint() {
     Column() {
@@ -228,15 +247,11 @@ struct OrdersPage {
         .fontColor(Color.Gray)
         .margin({ top: 100 })
 
-      if (this.currentUsername && !this.currentUserId) {
-        Text(`当前检测到用户名: ${this.currentUsername}，但未获取ID`)
-          .fontSize(14).fontColor(Color.Red).margin({ top: 10 })
-      }
-
-      Button('刷新状态 / 同步信息')
+      Button('刷新状态')
         .margin({ top: 20 })
         .onClick(() => {
           this.currentUserId = AppStorage.Get<number>('currentUserId') || 0;
+          this.currentUsername = AppStorage.Get<string>('currentUsername') || '';
           this.token = AppStorage.Get<string>('token') || '';
 
           if (this.currentUserId <= 0 && this.currentUsername) {
@@ -257,7 +272,7 @@ struct OrdersPage {
     if (orders.length === 0) {
       Column() {
         Image($r('app.media.snackIcon')).width(80).height(80).opacity(0.3).margin({ bottom: 10 })
-        Text('暂无相关订单')
+        Text(this.subTab === 'ongoing' ? '暂无进行中的订单' : '暂无已完成的订单')
           .fontSize(16)
           .fontColor(Color.Gray)
         Button('刷新')
@@ -275,12 +290,11 @@ struct OrdersPage {
             Column() {
               // 订单头部
               Row() {
-                // --- 使用格式化后的时间 ---
                 Text(`时间: ${order.time}`).fontSize(12).fontColor(Color.Gray)
                 Blank()
                 Text(this.getOrderStatusText(order))
                   .fontSize(14)
-                  .fontColor('#FF9800')
+                  .fontColor(this.getStatusColor(order))
                   .fontWeight(FontWeight.Medium)
               }
               .width('100%')
@@ -337,7 +351,6 @@ struct OrdersPage {
 
                 Blank()
 
-                // --- 状态操作按钮 ---
                 this.renderActionButtons(order)
               }
               .width('100%')
@@ -349,61 +362,90 @@ struct OrdersPage {
             .margin({ left: 12, right: 12, bottom: 12 })
             .shadow({ radius: 4, color: 'rgba(0,0,0,0.05)', offsetY: 2 })
           }
-        })
+        }, (order: UiOrder) => `${order.id}_${order.status}_${this.subTab}`) // 关键修改：加入subTab作为key的一部分
       }
       .width('100%')
       .layoutWeight(1)
+      // 添加key以在切换tab时强制刷新整个列表
+      .key(`ordersList_${this.currentTab}_${this.subTab}`)
     }
   }
 
+
   // 获取订单状态文案
   getOrderStatusText(order: UiOrder): string {
-    if (order.buyerCheck === 1 && order.sellerCheck === 1) {
+    if (order.status === 'SUCCEED') {
       return "交易成功";
     }
+    if (order.status === 'FAIL') {
+      return "交易失败";
+    }
+
+    // 进行中的状态
     if (this.currentTab === 'buyer') {
-      if (order.buyerCheck === 0) return "待收货";
-      if (order.buyerCheck === 1 && order.sellerCheck === 0) return "等待卖家确认";
+      if (order.status === 'PENDING' || order.status === 'SELLER_CHECKED') {
+        return "待确认收货";
+      }
+      if (order.status === 'BUYER_CHECKED') {
+        return "等待卖家确认";
+      }
     } else {
-      if (order.sellerCheck === 0) return "待发货/确认";
-      if (order.sellerCheck === 1 && order.buyerCheck === 0) return "等待买家确认";
+      if (order.status === 'PENDING' || order.status === 'BUYER_CHECKED') {
+        return "待确认交付";
+      }
+      if (order.status === 'SELLER_CHECKED') {
+        return "等待买家确认";
+      }
     }
     return "进行中";
   }
 
+  // 获取状态颜色
+  getStatusColor(order: UiOrder): string {
+    if (order.status === 'SUCCEED') return '#4CAF50'; // 绿色
+    if (order.status === 'FAIL') return '#F44336'; // 红色
+    return '#FF9800'; // 橙色
+  }
+
   // --- 操作按钮逻辑 ---
   @Builder renderActionButtons(order: UiOrder) {
-    if (order.buyerCheck === 1 && order.sellerCheck === 1) {
-      // 已完成
+    if (order.status === 'SUCCEED') {
       Text('已完成')
         .fontSize(14)
-        .fontColor(Color.Gray)
-        .backgroundColor('#F5F5F5')
+        .fontColor('#4CAF50')
+        .backgroundColor('#E8F5E9')
+        .padding({ left: 12, right: 12, top: 6, bottom: 6 })
+        .borderRadius(14)
+    } else if (order.status === 'FAIL') {
+      Text('已取消')
+        .fontSize(14)
+        .fontColor('#F44336')
+        .backgroundColor('#FFEBEE')
         .padding({ left: 12, right: 12, top: 6, bottom: 6 })
         .borderRadius(14)
     } else {
       if (this.currentTab === 'buyer') {
         // 买家视角
-        if (order.buyerCheck === 0) {
+        if (order.status === 'PENDING' || order.status === 'SELLER_CHECKED') {
           Button('确认收货')
             .height(32)
             .fontSize(14)
-            .backgroundColor(Color.Red)
+            .backgroundColor('#4CAF50')
             .onClick(() => this.updateOrderStatus(order.id, 'buyer'))
-        } else {
+        } else if (order.status === 'BUYER_CHECKED') {
           Text('等待卖家确认')
             .fontSize(14)
             .fontColor('#FF9800')
         }
       } else {
         // 卖家视角
-        if (order.sellerCheck === 0) {
-          Button('确认交货')
+        if (order.status === 'PENDING' || order.status === 'BUYER_CHECKED') {
+          Button('确认交付')
             .height(32)
             .fontSize(14)
-            .backgroundColor(Color.Blue)
+            .backgroundColor('#2196F3')
             .onClick(() => this.updateOrderStatus(order.id, 'seller'))
-        } else {
+        } else if (order.status === 'SELLER_CHECKED') {
           Text('等待买家确认')
             .fontSize(14)
             .fontColor('#FF9800')
@@ -449,7 +491,10 @@ struct OrdersPage {
 
       if (res.responseCode === 200) {
         promptAction.showToast({ message: "操作成功" });
-        this.loadOrdersData();
+        // 延迟刷新，让后端状态更新
+        setTimeout(() => {
+          this.loadOrdersData();
+        }, 500);
       } else {
         promptAction.showToast({ message: `操作失败: ${res.responseCode}` });
       }
@@ -489,10 +534,19 @@ struct OrdersPage {
 
       if (res.responseCode === 200) {
         const response = JSON.parse(res.result as string) as ServerResponse<ApiOrder[]>;
+        console.info(`=== API响应 ===`);
+        console.info(`Code: ${response.code}`);
+        console.info(`订单数据: ${JSON.stringify(response.data)}`);
+
         if ((response.code == 200 || response.code == "200") && response.data) {
           const uiOrders = await this.transformApiOrdersToUiOrders(response.data);
-          if (isBuyer) this.buyerOrders = uiOrders;
-          else this.sellerOrders = uiOrders;
+          if (isBuyer) {
+            this.buyerOrders = uiOrders;
+            console.info(`买家订单数量: ${this.buyerOrders.length}`);
+          } else {
+            this.sellerOrders = uiOrders;
+            console.info(`卖家订单数量: ${this.sellerOrders.length}`);
+          }
         } else {
           if (isBuyer) this.buyerOrders = [];
           else this.sellerOrders = [];
@@ -503,6 +557,7 @@ struct OrdersPage {
         }
       }
     } catch (e) {
+      console.error('加载订单异常:', JSON.stringify(e));
       promptAction.showToast({ message: "加载订单失败" });
     } finally {
       httpRequest.destroy();
@@ -526,7 +581,9 @@ struct OrdersPage {
             productCover = productInfo.cover;
           }
         }
-      } catch (e) { }
+      } catch (e) {
+        console.error('获取商品详情失败:', JSON.stringify(e));
+      }
 
       const item: OrderItemWithCover = {
         id: Number(apiOrder.product_id),
@@ -536,19 +593,22 @@ struct OrdersPage {
         cover: productCover
       };
 
-      // --- 时间安全处理 ---
       const rawTime = apiOrder.create_time || apiOrder.createTime;
       const formattedTime = this.formatTime(rawTime);
 
+      // 确保 status 字段正确赋值
       const uiOrder: UiOrder = {
         id: Number(apiOrder.order_id),
-        time: formattedTime, // 使用格式化后的时间
+        time: formattedTime,
         total: apiOrder.total_amount,
         items: [item],
         buyerCheck: apiOrder.buyer_check || 0,
         sellerCheck: apiOrder.seller_check || 0,
-        originalStatus: apiOrder.status
+        status: apiOrder.status // 直接使用API返回的status
       };
+
+      console.info(`转换订单 ID=${uiOrder.id}, Status=${uiOrder.status}`);
+
       return uiOrder;
     });
     return Promise.all(promises);
@@ -572,21 +632,31 @@ struct OrdersPage {
           return response.data;
         }
       }
-    } catch (e) { } finally {
+    } catch (e) {
+      console.error('获取商品详情异常:', JSON.stringify(e));
+    } finally {
       httpRequest.destroy();
     }
     return null;
   }
 
-  // 补全用户信息
+  // 获取用户信息 (使用新接口)
   async fetchCurrentUserProfile() {
+    if (!this.currentUsername || !this.token) {
+      promptAction.showToast({ message: '缺少用户名或token' });
+      return;
+    }
+
     const httpRequest = http.createHttp();
     const url = `${BASE_URL}/accounts/${this.currentUsername}`;
 
     try {
       const res = await httpRequest.request(url, {
         method: http.RequestMethod.GET,
-        header: { 'token': this.token },
+        header: {
+          'token': this.token,
+          'Content-Type': 'application/json'
+        },
         expectDataType: http.HttpDataType.STRING
       });
 
@@ -596,12 +666,46 @@ struct OrdersPage {
           const uid = result.data.id;
           AppStorage.SetOrCreate('currentUserId', uid);
           this.currentUserId = uid;
+          promptAction.showToast({ message: '用户信息同步成功' });
           this.loadOrdersData();
+        } else {
+          promptAction.showToast({ message: '获取用户信息失败' });
         }
+      } else if (res.responseCode === 401) {
+        promptAction.showToast({ message: '登录已过期' });
       }
-    } catch (e) { } finally {
+    } catch (e) {
+      console.error('获取用户信息异常:', JSON.stringify(e));
+      promptAction.showToast({ message: '网络请求失败' });
+    } finally {
       httpRequest.destroy();
     }
+  }
+
+  // 可选:查询订单状态 (如果需要实时状态更新)
+  async fetchOrderStatus(orderId: number): Promise<string | null> {
+    const httpRequest = http.createHttp();
+    const url = `${BASE_URL}/orders/${orderId}/status`;
+
+    try {
+      const res = await httpRequest.request(url, {
+        method: http.RequestMethod.GET,
+        header: { 'token': this.token },
+        expectDataType: http.HttpDataType.STRING
+      });
+
+      if (res.responseCode === 200) {
+        const response = JSON.parse(res.result as string) as ServerResponse<OrderStatusResponse>;
+        if ((response.code == 200 || response.code == "200") && response.data) {
+          return response.data.status;
+        }
+      }
+    } catch (e) {
+      console.error('查询订单状态异常:', JSON.stringify(e));
+    } finally {
+      httpRequest.destroy();
+    }
+    return null;
   }
 }
 

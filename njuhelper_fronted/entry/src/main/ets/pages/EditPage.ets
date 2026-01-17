@@ -6,7 +6,7 @@ import { Post, PostRequest } from '../model/Post';
 import { photoAccessHelper } from '@kit.MediaLibraryKit';
 import fs from '@ohos.file.fs';
 
-
+import { BASE_URL, UPLOAD_URL } from '../config';
 class ServerResponse<T> {
   code: string | number = "";
   msg: string | null = null;
@@ -24,9 +24,8 @@ class UploadServerResponse {
 @Component
 struct EditPage {
 
-  private readonly BASE_IP: string = "http://localhost:8080";
-  private readonly PRODUCTS_URL: string = `${this.BASE_IP}/api/products`;
-  private readonly UPLOAD_IMAGE_URL: string = `http://localhost:8080/api/images`;
+  private readonly PRODUCTS_URL: string = `${BASE_URL}/products`;
+  private readonly UPLOAD_IMAGE_URL: string = UPLOAD_URL;
   // -----------------------
   // 1. 状态和数据存储 (表单绑定)
   // -----------------------
@@ -445,13 +444,17 @@ struct EditPage {
             Column() {
               Text('价格 (¥)').fontSize(16).fontWeight(FontWeight.Medium).margin({ bottom: 8 })
               TextInput({ placeholder: '请输入商品价格', text: this.price })
-                .type(InputType.Number)
+                .type(InputType.Normal) // <--- 修改为 Normal，允许显示小数点
                 .backgroundColor(Color.White)
                 .fontSize(16)
                 .padding(10)
                 .borderRadius(8)
                 .margin({ bottom: 20 })
+                // 如果你想限制只能输入数字和小数点，可以在 onChange 里做正则过滤
                 .onChange((value: string) => {
+                  // 可选：限制只能输入数字和小数点 (简单的正则过滤)
+                  // const filteredValue = value.replace(/[^0-9.]/g, '');
+                  // this.price = filteredValue;
                   this.price = value;
                 })
             }.width('100%')

@@ -118,7 +118,7 @@ public class AccountServiceImpl implements AccountService {
             account.setCode(accountVO.getCode());
         }
         if(accountVO.getContact_info()!=null){
-            account.setContact_info(account.getContact_info());
+            account.setContact_info(accountVO.getContact_info());
         }
         accountRepository.save(account);
         return  true;

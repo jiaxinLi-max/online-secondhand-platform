@@ -1127,8 +1127,7 @@ import promptAction from '@ohos.promptAction';
 import picker from '@ohos.file.picker';
 import fs from '@ohos.file.fs';
 import util from '@ohos.util';
-// 假设 config 里面导出了这两个常量，如果没有请取消下面的注释并手动定义
-// import { BASE_URL, UPLOAD_URL } from '../config';
+import { BASE_URL, UPLOAD_URL } from '../config';
 
 // --- 1. 定义数据模型 ---
 
@@ -1186,9 +1185,9 @@ struct RegisterPage {
 
   @State message: string = '';
 
-  // 接口地址 (请确保 IP 是你电脑的局域网 IP)
-  private readonly BASE_URL: string = "http://localhost:8080/api/accounts";
-  private readonly UPLOAD_URL: string = "http://localhost:8080/api/images";
+  // 接口地址 - 使用统一配置
+  private readonly BASE_URL: string = `${BASE_URL}/accounts`;
+  private readonly UPLOAD_URL: string = UPLOAD_URL;
 
   build() {
     Column() {
@@ -1239,7 +1238,7 @@ struct RegisterPage {
           this.InputBuilder('真实姓名 (必填)', '请输入真实姓名', this.name, (v) => this.name = v)
           this.InputBuilder('密码 (必填)', '请输入密码', this.password, (v) => this.password = v, true)
           this.InputBuilder('确认密码 (必填)', '请再次输入密码', this.confirmPassword, (v) => this.confirmPassword = v, true)
-          this.InputBuilder('Alipay ID (必填)', '请输入支付宝ID', this.alipayId, (v) => this.alipayId = v)
+          //this.InputBuilder('Alipay ID (必填)', '请输入支付宝ID', this.alipayId, (v) => this.alipayId = v)
 
           // 【新增】联系方式
           this.InputBuilder('联系方式 (Contact Info)', '微信号或手机号', this.contact_info, (v) => this.contact_info = v)
