@@ -3,7 +3,7 @@
     <!-- 左上角品牌 Logo + 英文副标题（与登录页保持一致） -->
     <div class="brand">
       <div class="brand-cn">NJUHelper</div>
-      <div class="brand-en">南哪</div>
+      <div class="brand-en">南大淘淘</div>
     </div>
 
     <!-- 注册卡片（风格与登录页一致） -->
