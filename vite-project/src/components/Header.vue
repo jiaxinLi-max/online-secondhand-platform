@@ -55,7 +55,7 @@ function logout() {
   <header :class="['admin-header', { shrink: isShrink }]">
     <div class="header-inner">
       <div class="brand-area" @click="router.push('/home/all-products')">
-        <span class="logo-text">南哪二手</span>
+        <span class="logo-text">南大淘淘</span>
         <span class="badge-text">交易平台</span>
       </div>
 

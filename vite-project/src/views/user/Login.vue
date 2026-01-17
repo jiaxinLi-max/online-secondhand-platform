@@ -3,8 +3,8 @@
 
     <!-- 左上角品牌 Logo + 英文副标题 -->
     <div class="brand">
-      <div class="brand-cn">南哪helper</div>
-      <div class="brand-en">TRUTH BOOKSTORE</div>
+      <div class="brand-cn">南大淘淘</div>
+      <div class="brand-en">NJU</div>
     </div>
 
     <!-- 登录卡片 -->
@@ -143,16 +143,15 @@
 
 
 <script setup lang="ts">
+
 import { ElForm, ElFormItem, ElInput, ElButton, ElMessage } from 'element-plus'
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { router } from '../../router'
 import { userInfo, userLogin } from '../../api/user.ts'
 import { useRoute } from 'vue-router';
-import { onMounted } from 'vue';
 
 // 输入框值（需要在前端拦截不合法输入：是否为空+额外规则）
 const username = ref('')
-
 const password = ref('')
 const route = useRoute();
 
@@ -163,7 +162,6 @@ const hasPasswordInput = computed(() => password.value != '')
 
 // 登录按钮可用性
 const loginDisabled = computed(() => {
-  // return !(hasTelInput.value && telLegal.value && hasPasswordInput.value)
   return !(hasUsernameInput.value && hasPasswordInput.value)
 })
 
@@ -176,41 +174,71 @@ async function handleLogin() {
       username: username.value,
       password: password.value
     })
-    
+
     console.log('2. 登录响应:', res.data)
-    
+
     if (res.data.code === '200') {
       const token = res.data.data
-      sessionStorage.setItem('token', token)
-      sessionStorage.setItem('username', username.value)
-      console.log('3. Token 已保存:', token)
 
-      // 获取用户信息（包括角色）
+      // 临时保存 Token 用于获取用户信息（如果不存 Token，userInfo 接口可能会报 401）
+      sessionStorage.setItem('token', token)
+
+      console.log('3. Token 已临时保存:', token)
+
+      // 获取用户信息以检查角色
       try {
         console.log('4. 获取用户信息...')
         const userInfoRes = await userInfo(username.value)
         console.log('5. 用户信息响应:', userInfoRes.data)
-        sessionStorage.setItem('role', userInfoRes.data.data.role)
-        console.log('6. 用户角色已保存:', userInfoRes.data.data.role)
+
+        if (userInfoRes.data.code === '200') {
+          const role = userInfoRes.data.data.role;
+
+          // 【核心修改】检查是否为管理员
+          // 假设管理员角色名为 'MANAGER' 或 'ADMIN'，请根据你的后端实际定义修改
+          if (role !== 'MANAGER' && role !== 'ADMIN') {
+            console.warn('登录被拒绝: 用户角色不是管理员', role);
+
+            // 1. 提示错误
+            ElMessage({
+              message: "登录失败：普通用户请使用 App 端登录，Web 端仅限管理员使用。",
+              type: 'warning',
+              center: true,
+              duration: 4000
+            });
+
+            // 2. 清除刚才存的 Token 和信息
+            sessionStorage.clear();
+            return; // 终止后续逻辑
+          }
+
+          // 如果是管理员，继续保存信息并跳转
+          sessionStorage.setItem('username', username.value)
+          sessionStorage.setItem('role', role)
+          console.log('6. 管理员验证通过，角色已保存:', role)
+
+          // 显示成功消息
+          ElMessage({
+            message: "管理员登录成功！",
+            type: 'success',
+            center: true,
+          })
+
+          // 跳转到商品列表页
+          console.log('7. 准备跳转到: /home/all-products')
+          await router.push({ path: "/home/all-products" })
+        } else {
+          throw new Error("获取用户信息失败");
+        }
       } catch (error) {
         console.error('获取用户信息失败:', error)
-        // 即使获取用户信息失败，也继续跳转
+        ElMessage({
+          message: "系统错误：无法验证管理员身份",
+          type: 'error',
+          center: true
+        })
+        sessionStorage.clear(); // 出错也清除 token
       }
-
-      // 显示成功消息
-      ElMessage({
-        message: "登录成功！",
-        type: 'success',
-        center: true,
-      })
-
-      // 跳转到商品列表页
-      console.log('7. 准备跳转到: /home/all-products')
-      console.log('8. 当前路由:', router.currentRoute.value.path)
-      
-      await router.push({ path: "/home/all-products" })
-      
-      console.log('9. 跳转完成，当前路由:', router.currentRoute.value.path)
 
     } else {
       console.log('登录失败:', res.data.msg)
@@ -242,48 +270,3 @@ onMounted(() => {
   }
 });
 </script>
-
-<!--<style scoped>-->
-<!--.login-container {-->
-<!--  position: relative;-->
-<!--  width: 100%;-->
-<!--  height: 100vh;-->
-
-<!--  background-image: url("../../assets/login.png");-->
-<!--  background-size: cover;-->
-<!--  display: flex;-->
-<!--  justify-content: center;-->
-<!--  align-items: center;-->
-<!--}-->
-
-<!--.login-form {-->
-<!--  background: rgba(255, 215, 0, 0.9);-->
-<!--  padding: 40px 60px;-->
-<!--  border-radius: 10px;-->
-<!--  width: 400px;-->
-<!--}-->
-
-<!--h2 {-->
-<!--  text-align: center;-->
-<!--  color: #333;-->
-<!--  margin-bottom: 30px;-->
-<!--}-->
-
-<!--.error-warn {-->
-<!--  color: red;-->
-<!--}-->
-
-<!--.error-warn-input {-->
-<!--  &#45;&#45;el-input-focus-border-color: red;-->
-<!--}-->
-
-<!--.button-group {-->
-<!--  padding-top: 10px;-->
-<!--  display: flex;-->
-<!--  flex-direction: row;-->
-<!--  gap: 30px;-->
-<!--  align-items: center;-->
-<!--  justify-content: right;-->
-<!--}-->
-<!--</style>-->
-

@@ -931,140 +931,494 @@
 <!--  color: #409EFF;-->
 <!--}-->
 <!--</style>-->
+<!--<template>-->
+<!--  <div class="create_product bgimage">-->
+<!--    <h1 class="create-product-title">发布二手商品</h1>-->
+<!--    <el-form ref="formRef" :model="formData" label-width="120px" class="product-form">-->
+
+<!--      &lt;!&ndash; 1. 商品名称 (title) &ndash;&gt;-->
+<!--      <el-form-item label="商品名称" prop="title">-->
+<!--        <el-input-->
+<!--            v-model="title"-->
+<!--            placeholder="请输入商品名称（如：iPhone 13 Pro）"-->
+<!--            style="width: 400px;"-->
+<!--            maxlength="50"-->
+<!--            show-word-limit-->
+<!--        ></el-input>-->
+<!--      </el-form-item>-->
+
+<!--      &lt;!&ndash; 2. 出售价格 (price) &ndash;&gt;-->
+<!--      <el-form-item label="出售价格" prop="price">-->
+<!--        <el-input-number-->
+<!--            v-model="price"-->
+<!--            :min="0"-->
+<!--            :max="999999"-->
+<!--            :precision="2"-->
+<!--            :step="10"-->
+<!--            placeholder="请输入出售价格"-->
+<!--            style="width: 400px;"-->
+<!--        />-->
+<!--        <span style="margin-left: 10px; color: white;">元</span>-->
+<!--      </el-form-item>-->
+
+<!--      &lt;!&ndash; 3. 联系方式 (contact) &ndash;&gt;-->
+<!--      <el-form-item label="联系方式" prop="contact">-->
+<!--        <el-input-->
+<!--            v-model="contact"-->
+<!--            placeholder="请输入您的联系方式（电话或微信）"-->
+<!--            style="width: 400px;"-->
+<!--        ></el-input>-->
+<!--      </el-form-item>-->
+
+<!--      &lt;!&ndash; 4. 商品简介 (description) &ndash;&gt;-->
+<!--      <el-form-item label="商品简介" prop="description">-->
+<!--        <el-input-->
+<!--            v-model="description"-->
+<!--            type="textarea"-->
+<!--            :rows="3"-->
+<!--            placeholder="简要描述商品特点"-->
+<!--            style="width: 400px;"-->
+<!--            maxlength="50"-->
+<!--            show-word-limit-->
+<!--        ></el-input>-->
+<!--      </el-form-item>-->
+
+<!--      &lt;!&ndash; 5. 详细说明 (detail) &ndash;&gt;-->
+<!--      <el-form-item label="详细说明" prop="detail">-->
+<!--        <el-input-->
+<!--            v-model="detail"-->
+<!--            type="textarea"-->
+<!--            :rows="5"-->
+<!--            placeholder="详细描述商品状况、交易方式等"-->
+<!--            style="width: 400px;"-->
+<!--            maxlength="500"-->
+<!--            show-word-limit-->
+<!--        ></el-input>-->
+<!--      </el-form-item>-->
+
+<!--      &lt;!&ndash; 6. 商品封面 (cover) &ndash;&gt;-->
+<!--      <el-form-item label="商品封面" prop="cover">-->
+<!--        <el-upload-->
+<!--            action="#"-->
+<!--            list-type="picture-card"-->
+<!--            :auto-upload="false"-->
+<!--            :http-request="customUpload"-->
+<!--            :file-list="fileList"-->
+<!--            :on-change="handleChange"-->
+<!--            :on-remove="handleRemove"-->
+<!--            :on-preview="handlePictureCardPreview"-->
+<!--            :limit="1"-->
+<!--            :on-exceed="handleExceed"-->
+<!--        >-->
+<!--          <el-icon><Plus /></el-icon>-->
+<!--        </el-upload>-->
+<!--        <div style="margin-top: 8px; font-size: 12px; color: #ddd;">-->
+<!--          仅支持上传一张封面图片-->
+<!--        </div>-->
+<!--      </el-form-item>-->
+
+<!--      <el-form-item>-->
+<!--        <el-button-->
+<!--            @click.prevent="handleCreateProduct"-->
+<!--            :disabled="createDisabled"-->
+<!--            type="primary"-->
+<!--            plain-->
+<!--            size="large"-->
+<!--            style="width: 200px;"-->
+<!--        >-->
+<!--          发布商品-->
+<!--        </el-button>-->
+<!--        <el-button @click="resetForm" size="large" style="margin-left: 20px;">重置</el-button>-->
+<!--      </el-form-item>-->
+<!--    </el-form>-->
+
+<!--    &lt;!&ndash; 图片预览 &ndash;&gt;-->
+<!--    <el-dialog v-model="dialogVisible" width="60%">-->
+<!--      <img class="dialog-image" :src="dialogImageUrl" alt="预览图片" />-->
+<!--    </el-dialog>-->
+<!--  </div>-->
+<!--</template>-->
+
+<!--<script lang="ts" setup>-->
+<!--import { ref, computed, onMounted, reactive } from 'vue';-->
+<!--import { ElMessage, genFileId } from 'element-plus';-->
+<!--import type { UploadFile, UploadInstance, UploadProps, UploadRawFile } from 'element-plus';-->
+<!--import { createProduct } from "../../api/product";-->
+<!--import { Plus } from '@element-plus/icons-vue';-->
+<!--import { getImage } from '../../api/tools';-->
+<!--import { useRouter } from 'vue-router';-->
+
+<!--const router = useRouter();-->
+
+<!--// 1. 状态变量 (已删除 rate 和 specifications)-->
+<!--const title = ref('');-->
+<!--const price = ref<number>(0);-->
+<!--const description = ref('');-->
+<!--const detail = ref('');-->
+<!--const contact = ref('');-->
+<!--const cover = ref<string>(''); // 前端逻辑维持单张图片字符串-->
+
+<!--const MAX_SIZE = 1024 * 1024; // 1MB-->
+
+<!--// el-upload 相关-->
+<!--const uploadRef = ref<UploadInstance>();-->
+<!--const fileList = ref<UploadFile[]>([]);-->
+<!--const dialogImageUrl = ref('');-->
+<!--const dialogVisible = ref(false);-->
+
+<!--// 表单数据绑定-->
+<!--const formData = reactive({-->
+<!--  title,-->
+<!--  price,-->
+<!--  description,-->
+<!--  detail,-->
+<!--  contact,-->
+<!--  cover-->
+<!--});-->
+
+<!--// 计算属性：检查必填项-->
+<!--const createDisabled = computed(() => {-->
+<!--  return !title.value ||-->
+<!--      price.value === null ||-->
+<!--      price.value < 0 ||-->
+<!--      !cover.value; // 确保有封面-->
+<!--});-->
+
+<!--// 阻止默认上传-->
+<!--function customUpload(options: any) {-->
+<!--  return Promise.resolve();-->
+<!--}-->
+
+<!--// 超出限制时替换上一张 (保证只有一张图)-->
+<!--const handleExceed: UploadProps['onExceed'] = (files) => {-->
+<!--  uploadRef.value!.clearFiles();-->
+<!--  const file = files[0] as UploadRawFile;-->
+<!--  file.uid = genFileId();-->
+<!--  uploadRef.value!.handleStart(file);-->
+<!--};-->
+
+<!--// 图片上传：成功后赋值给字符串 cover-->
+<!--async function handleChange(file: UploadFile, newFileList: UploadFile[]) {-->
+<!--  const rawFile = file.raw;-->
+<!--  if (!rawFile) return;-->
+
+<!--  if (rawFile.size > MAX_SIZE) {-->
+<!--    ElMessage.error('图片大小不能超过1MB');-->
+<!--    newFileList.pop();-->
+<!--    fileList.value = newFileList;-->
+<!--    return;-->
+<!--  }-->
+
+<!--  try {-->
+<!--    const res = await getImage(rawFile);-->
+<!--    if (res && res.code === '200') {-->
+<!--      console.log("上传成功:", res.data);-->
+<!--      cover.value = res.data; // 存储单张图片URL-->
+<!--      file.url = res.data;-->
+<!--      fileList.value = [file]; // 列表只保留一张-->
+<!--      ElMessage.success('封面上传成功');-->
+<!--    } else {-->
+<!--      fileList.value = [];-->
+<!--      cover.value = '';-->
+<!--      ElMessage.error('上传失败');-->
+<!--    }-->
+<!--  } catch (error) {-->
+<!--    fileList.value = [];-->
+<!--    cover.value = '';-->
+<!--    ElMessage.error('上传异常');-->
+<!--  }-->
+<!--}-->
+
+<!--// 删除图片-->
+<!--const handleRemove = (file: UploadFile) => {-->
+<!--  cover.value = '';-->
+<!--  fileList.value = [];-->
+<!--};-->
+
+<!--// 预览图片-->
+<!--const handlePictureCardPreview = (file: UploadFile) => {-->
+<!--  dialogImageUrl.value = file.url || '';-->
+<!--  dialogVisible.value = true;-->
+<!--};-->
+
+<!--// 提交发布-->
+<!--async function handleCreateProduct() {-->
+<!--  console.log('🚀 开始发布商品...');-->
+
+<!--  // 1. 获取 userId-->
+<!--  let userId = sessionStorage.getItem('userId');-->
+<!--  if (!userId) {-->
+<!--    const userStr = sessionStorage.getItem('user');-->
+<!--    if (userStr) {-->
+<!--      try {-->
+<!--        const user = JSON.parse(userStr);-->
+<!--        userId = user.id;-->
+<!--      } catch (e) {}-->
+<!--    }-->
+<!--  }-->
+
+<!--  if (!userId) {-->
+<!--    if (sessionStorage.getItem('token')) {-->
+<!--      console.warn('⚠️ 未找到 userId');-->
+<!--      ElMessage.error('用户信息失效，请重新登录');-->
+<!--      router.push('/login');-->
+<!--      return;-->
+<!--    } else {-->
+<!--      ElMessage.error('请先登录!');-->
+<!--      router.push('/login');-->
+<!--      return;-->
+<!--    }-->
+<!--  }-->
+
+<!--  // 2. 构造 Payload (已清理掉文档没有的字段)-->
+<!--  const payload = {-->
+<!--    userId: parseInt(userId),-->
+<!--    title: title.value,-->
+<!--    price: price.value,-->
+<!--    description: description.value || '',-->
+
+<!--    // 【关键修改】后端报错 "Cannot construct ArrayList from String"，-->
+<!--    // 证明后端虽然文档写 String，但代码里定义的是 List。-->
+<!--    // 所以这里必须把单张图片 URL 包装成数组发送！-->
+<!--    cover: [cover.value],-->
+
+<!--    detail: detail.value || '',-->
+<!--    contact: contact.value || ''-->
+<!--  };-->
+
+<!--  console.log('📦 提交 Payload:', JSON.stringify(payload, null, 2));-->
+
+<!--  try {-->
+<!--    const res = await createProduct(payload);-->
+
+<!--    if (res.data.code === '200') {-->
+<!--      ElMessage.success('商品发布成功！');-->
+<!--      setTimeout(() => {-->
+<!--        router.push('/home/all-products');-->
+<!--      }, 1500);-->
+<!--    } else {-->
+<!--      ElMessage.error(res.data.msg || '发布失败');-->
+<!--    }-->
+<!--  } catch (error: any) {-->
+<!--    console.error("💥 发布异常:", error);-->
+<!--    ElMessage.error('发布失败，请检查网络或重试');-->
+<!--  }-->
+<!--}-->
+
+<!--// 重置表单-->
+<!--function resetForm() {-->
+<!--  title.value = '';-->
+<!--  price.value = 0;-->
+<!--  contact.value = '';-->
+<!--  description.value = '';-->
+<!--  detail.value = '';-->
+<!--  cover.value = '';-->
+<!--  fileList.value = [];-->
+<!--  ElMessage.info('表单已重置');-->
+<!--}-->
+
+<!--onMounted(() => {-->
+<!--  if (!sessionStorage.getItem('token')) {-->
+<!--    ElMessage.warning('请先登录');-->
+<!--    router.push('/login');-->
+<!--  }-->
+<!--});-->
+<!--</script>-->
+
+<!--<style scoped>-->
+<!--.bgimage {-->
+<!--  background: #2b3a42; /* 深色背景 */-->
+<!--  background-size: cover;-->
+<!--  min-height: 100vh;-->
+<!--  padding: 90px 20px 60px;-->
+<!--  box-sizing: border-box;-->
+<!--}-->
+
+<!--.create-product-title {-->
+<!--  text-align: center;-->
+<!--  margin-bottom: 30px;-->
+<!--  color: white;-->
+<!--  font-size: 32px;-->
+<!--  font-weight: bold;-->
+<!--}-->
+
+<!--.product-form {-->
+<!--  max-width: 700px;-->
+<!--  margin: auto;-->
+<!--  background: rgba(255, 255, 255, 0.1);-->
+<!--  backdrop-filter: blur(10px);-->
+<!--  padding: 40px;-->
+<!--  border-radius: 12px;-->
+<!--  box-shadow: 0 4px 20px rgba(0,0,0,0.2);-->
+<!--}-->
+
+<!--.dialog-image {-->
+<!--  max-width: 100%;-->
+<!--}-->
+
+<!--:deep(.el-form-item__label) {-->
+<!--  color: white !important;-->
+<!--  font-weight: 600;-->
+<!--}-->
+
+<!--:deep(.el-input__wrapper),-->
+<!--:deep(.el-textarea__inner) {-->
+<!--  background-color: rgba(255, 255, 255, 0.9);-->
+<!--}-->
+
+<!--:deep(.el-upload&#45;&#45;picture-card) {-->
+<!--  background-color: rgba(255, 255, 255, 0.2);-->
+<!--  border: 1px dashed rgba(255, 255, 255, 0.5);-->
+<!--  color: white;-->
+<!--}-->
+
+<!--:deep(.el-upload&#45;&#45;picture-card:hover) {-->
+<!--  border-color: #409EFF;-->
+<!--  color: #409EFF;-->
+<!--}-->
+<!--</style>-->
 <template>
-  <div class="create_product bgimage">
-    <h1 class="create-product-title">发布二手商品</h1>
-    <el-form ref="formRef" :model="formData" label-width="120px" class="product-form">
+  <div class="page-container">
+    <div class="form-card">
+      <div class="form-header">
+        <h2 class="form-title">发布闲置</h2>
+        <p class="form-subtitle">填写商品详情，让闲置好物流通起来</p>
+      </div>
 
-      <!-- 1. 商品名称 (title) -->
-      <el-form-item label="商品名称" prop="title">
-        <el-input
-            v-model="title"
-            placeholder="请输入商品名称（如：iPhone 13 Pro）"
-            style="width: 400px;"
-            maxlength="50"
-            show-word-limit
-        ></el-input>
-      </el-form-item>
+      <el-form ref="formRef" :model="formData" label-position="top" class="product-form" :rules="rules">
 
-      <!-- 2. 出售价格 (price) -->
-      <el-form-item label="出售价格" prop="price">
-        <el-input-number
-            v-model="price"
-            :min="0"
-            :max="999999"
-            :precision="2"
-            :step="10"
-            placeholder="请输入出售价格"
-            style="width: 400px;"
-        />
-        <span style="margin-left: 10px; color: white;">元</span>
-      </el-form-item>
+        <!-- 图片上传区 (置顶，因为图片最吸睛) -->
+        <el-form-item label="商品图片" prop="cover" class="cover-item">
+          <el-upload
+              class="avatar-uploader"
+              action="#"
+              list-type="picture-card"
+              :auto-upload="false"
+              :show-file-list="false"
+              :on-change="handleChange"
+          >
+            <img v-if="cover" :src="cover" class="avatar" />
+            <div v-else class="upload-placeholder">
+              <el-icon class="upload-icon"><Plus /></el-icon>
+              <div class="upload-text">上传封面</div>
+            </div>
+          </el-upload>
+          <div class="upload-tip">建议尺寸 800x800，支持 jpg/png，大小不超过 2MB</div>
+        </el-form-item>
 
-      <!-- 3. 联系方式 (contact) -->
-      <el-form-item label="联系方式" prop="contact">
-        <el-input
-            v-model="contact"
-            placeholder="请输入您的联系方式（电话或微信）"
-            style="width: 400px;"
-        ></el-input>
-      </el-form-item>
+        <!-- 基础信息 -->
+        <div class="form-section">
+          <el-row :gutter="20">
+            <el-col :span="16">
+              <el-form-item label="商品名称" prop="title">
+                <el-input
+                    v-model="title"
+                    placeholder="品牌型号，如：iPhone 13 Pro Max 256G"
+                    maxlength="50"
+                    show-word-limit
+                    size="large"
+                ></el-input>
+              </el-form-item>
+            </el-col>
+            <el-col :span="8">
+              <el-form-item label="出售价格" prop="price">
+                <el-input-number
+                    v-model="price"
+                    :min="0"
+                    :max="999999"
+                    :precision="2"
+                    :step="10"
+                    placeholder="0.00"
+                    style="width: 100%;"
+                    size="large"
+                    :controls="false"
+                >
+                  <template #prefix>￥</template>
+                </el-input-number>
+              </el-form-item>
+            </el-col>
+          </el-row>
 
-      <!-- 4. 商品简介 (description) -->
-      <el-form-item label="商品简介" prop="description">
-        <el-input
-            v-model="description"
-            type="textarea"
-            :rows="3"
-            placeholder="简要描述商品特点"
-            style="width: 400px;"
-            maxlength="50"
-            show-word-limit
-        ></el-input>
-      </el-form-item>
-
-      <!-- 5. 详细说明 (detail) -->
-      <el-form-item label="详细说明" prop="detail">
-        <el-input
-            v-model="detail"
-            type="textarea"
-            :rows="5"
-            placeholder="详细描述商品状况、交易方式等"
-            style="width: 400px;"
-            maxlength="500"
-            show-word-limit
-        ></el-input>
-      </el-form-item>
-
-      <!-- 6. 商品封面 (cover) -->
-      <el-form-item label="商品封面" prop="cover">
-        <el-upload
-            action="#"
-            list-type="picture-card"
-            :auto-upload="false"
-            :http-request="customUpload"
-            :file-list="fileList"
-            :on-change="handleChange"
-            :on-remove="handleRemove"
-            :on-preview="handlePictureCardPreview"
-            :limit="1"
-            :on-exceed="handleExceed"
-        >
-          <el-icon><Plus /></el-icon>
-        </el-upload>
-        <div style="margin-top: 8px; font-size: 12px; color: #ddd;">
-          仅支持上传一张封面图片
+          <el-form-item label="联系方式" prop="contact">
+            <el-input
+                v-model="contact"
+                placeholder="手机号 / 微信号 / 站内信"
+                size="large"
+            >
+              <template #prefix>
+                <el-icon><Iphone /></el-icon>
+              </template>
+            </el-input>
+          </el-form-item>
         </div>
-      </el-form-item>
 
-      <el-form-item>
-        <el-button
-            @click.prevent="handleCreateProduct"
-            :disabled="createDisabled"
-            type="primary"
-            plain
-            size="large"
-            style="width: 200px;"
-        >
-          发布商品
-        </el-button>
-        <el-button @click="resetForm" size="large" style="margin-left: 20px;">重置</el-button>
-      </el-form-item>
-    </el-form>
+        <el-divider border-style="dashed" />
 
-    <!-- 图片预览 -->
-    <el-dialog v-model="dialogVisible" width="60%">
-      <img class="dialog-image" :src="dialogImageUrl" alt="预览图片" />
-    </el-dialog>
+        <!-- 详细描述 -->
+        <div class="form-section">
+          <el-form-item label="商品简介" prop="description">
+            <el-input
+                v-model="description"
+                type="textarea"
+                :rows="2"
+                placeholder="一句话描述卖点，吸引眼球"
+                maxlength="50"
+                show-word-limit
+            ></el-input>
+          </el-form-item>
+
+          <el-form-item label="详细说明" prop="detail">
+            <el-input
+                v-model="detail"
+                type="textarea"
+                :rows="6"
+                placeholder="描述新旧程度、入手渠道、转手原因、交易方式等细节..."
+                maxlength="500"
+                show-word-limit
+            ></el-input>
+          </el-form-item>
+        </div>
+
+        <!-- 按钮区 -->
+        <div class="form-footer">
+          <el-button @click="resetForm" size="large">重置</el-button>
+          <el-button
+              type="primary"
+              size="large"
+              :loading="loading"
+              @click.prevent="handleCreateProduct"
+              style="width: 180px; font-weight: 600;"
+          >
+            立即发布
+          </el-button>
+        </div>
+
+      </el-form>
+    </div>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { ref, computed, onMounted, reactive } from 'vue';
-import { ElMessage, genFileId } from 'element-plus';
-import type { UploadFile, UploadInstance, UploadProps, UploadRawFile } from 'element-plus';
+import { ref, reactive, onMounted } from 'vue';
+import { ElMessage } from 'element-plus';
+import type { UploadFile } from 'element-plus';
 import { createProduct } from "../../api/product";
-import { Plus } from '@element-plus/icons-vue';
+import { Plus, Iphone } from '@element-plus/icons-vue';
 import { getImage } from '../../api/tools';
 import { useRouter } from 'vue-router';
 
 const router = useRouter();
+const loading = ref(false);
 
-// 1. 状态变量 (已删除 rate 和 specifications)
+// 1. 状态变量
 const title = ref('');
-const price = ref<number>(0);
+const price = ref<number | undefined>(undefined);
 const description = ref('');
 const detail = ref('');
 const contact = ref('');
-const cover = ref<string>(''); // 前端逻辑维持单张图片字符串
+const cover = ref<string>('');
 
-const MAX_SIZE = 1024 * 1024; // 1MB
-
-// el-upload 相关
-const uploadRef = ref<UploadInstance>();
-const fileList = ref<UploadFile[]>([]);
-const dialogImageUrl = ref('');
-const dialogVisible = ref(false);
+const MAX_SIZE = 2 * 1024 * 1024; // 2MB
 
 // 表单数据绑定
 const formData = reactive({
@@ -1076,204 +1430,221 @@ const formData = reactive({
   cover
 });
 
-// 计算属性：检查必填项
-const createDisabled = computed(() => {
-  return !title.value ||
-      price.value === null ||
-      price.value < 0 ||
-      !cover.value; // 确保有封面
-});
-
-// 阻止默认上传
-function customUpload(options: any) {
-  return Promise.resolve();
-}
-
-// 超出限制时替换上一张 (保证只有一张图)
-const handleExceed: UploadProps['onExceed'] = (files) => {
-  uploadRef.value!.clearFiles();
-  const file = files[0] as UploadRawFile;
-  file.uid = genFileId();
-  uploadRef.value!.handleStart(file);
+// 表单校验规则
+const rules = {
+  cover: [{ required: true, message: '请上传一张商品封面图', trigger: 'change' }],
+  title: [{ required: true, message: '请输入商品名称', trigger: 'blur' }],
+  price: [{ required: true, message: '请输入出售价格', trigger: 'blur' }],
+  contact: [{ required: true, message: '请留下联系方式方便买家联系', trigger: 'blur' }],
+  detail: [{ required: true, message: '请填写详细说明', trigger: 'blur' }]
 };
 
-// 图片上传：成功后赋值给字符串 cover
-async function handleChange(file: UploadFile, newFileList: UploadFile[]) {
+// 图片上传处理
+async function handleChange(file: UploadFile) {
   const rawFile = file.raw;
   if (!rawFile) return;
 
+  // 格式校验
+  if (rawFile.type !== 'image/jpeg' && rawFile.type !== 'image/png') {
+    ElMessage.error('图片格式仅支持 JPG/PNG');
+    return;
+  }
+  // 大小校验
   if (rawFile.size > MAX_SIZE) {
-    ElMessage.error('图片大小不能超过1MB');
-    newFileList.pop();
-    fileList.value = newFileList;
+    ElMessage.error('图片大小不能超过 2MB');
     return;
   }
 
   try {
     const res = await getImage(rawFile);
     if (res && res.code === '200') {
-      console.log("上传成功:", res.data);
-      cover.value = res.data; // 存储单张图片URL
-      file.url = res.data;
-      fileList.value = [file]; // 列表只保留一张
+      cover.value = res.data;
       ElMessage.success('封面上传成功');
     } else {
-      fileList.value = [];
-      cover.value = '';
-      ElMessage.error('上传失败');
+      ElMessage.error('图片上传失败，请重试');
     }
   } catch (error) {
-    fileList.value = [];
-    cover.value = '';
-    ElMessage.error('上传异常');
+    ElMessage.error('上传服务异常');
   }
 }
 
-// 删除图片
-const handleRemove = (file: UploadFile) => {
-  cover.value = '';
-  fileList.value = [];
-};
-
-// 预览图片
-const handlePictureCardPreview = (file: UploadFile) => {
-  dialogImageUrl.value = file.url || '';
-  dialogVisible.value = true;
-};
-
 // 提交发布
 async function handleCreateProduct() {
+  // 简单校验必填
+  if(!cover.value) return ElMessage.warning('请上传商品封面');
+  if(!title.value) return ElMessage.warning('请输入商品名称');
+  if(!price.value) return ElMessage.warning('请输入价格');
+
+  loading.value = true;
   console.log('🚀 开始发布商品...');
 
-  // 1. 获取 userId
   let userId = sessionStorage.getItem('userId');
   if (!userId) {
+    // 尝试从 user 对象获取
     const userStr = sessionStorage.getItem('user');
-    if (userStr) {
-      try {
-        const user = JSON.parse(userStr);
-        userId = user.id;
-      } catch (e) {}
-    }
+    if (userStr) userId = JSON.parse(userStr).id;
   }
 
   if (!userId) {
-    if (sessionStorage.getItem('token')) {
-      console.warn('⚠️ 未找到 userId');
-      ElMessage.error('用户信息失效，请重新登录');
-      router.push('/login');
-      return;
-    } else {
-      ElMessage.error('请先登录!');
-      router.push('/login');
-      return;
-    }
+    loading.value = false;
+    ElMessage.error('登录状态失效，请重新登录');
+    router.push('/login');
+    return;
   }
 
-  // 2. 构造 Payload (已清理掉文档没有的字段)
   const payload = {
     userId: parseInt(userId),
     title: title.value,
     price: price.value,
     description: description.value || '',
-
-    // 【关键修改】后端报错 "Cannot construct ArrayList from String"，
-    // 证明后端虽然文档写 String，但代码里定义的是 List。
-    // 所以这里必须把单张图片 URL 包装成数组发送！
-    cover: [cover.value],
-
+    cover: [cover.value], // 包装成数组
     detail: detail.value || '',
     contact: contact.value || ''
   };
-
-  console.log('📦 提交 Payload:', JSON.stringify(payload, null, 2));
 
   try {
     const res = await createProduct(payload);
 
     if (res.data.code === '200') {
-      ElMessage.success('商品发布成功！');
+      ElMessage.success('🎉 商品发布成功！');
       setTimeout(() => {
         router.push('/home/all-products');
-      }, 1500);
+      }, 1000);
     } else {
       ElMessage.error(res.data.msg || '发布失败');
     }
   } catch (error: any) {
-    console.error("💥 发布异常:", error);
-    ElMessage.error('发布失败，请检查网络或重试');
+    ElMessage.error('网络请求失败');
+  } finally {
+    loading.value = false;
   }
 }
 
-// 重置表单
 function resetForm() {
   title.value = '';
-  price.value = 0;
+  price.value = undefined;
   contact.value = '';
   description.value = '';
   detail.value = '';
   cover.value = '';
-  fileList.value = [];
-  ElMessage.info('表单已重置');
 }
 
 onMounted(() => {
   if (!sessionStorage.getItem('token')) {
-    ElMessage.warning('请先登录');
     router.push('/login');
   }
 });
 </script>
 
 <style scoped>
-.bgimage {
-  background: #2b3a42; /* 深色背景 */
-  background-size: cover;
+/* 页面整体背景 - 浅灰 */
+.page-container {
+  background-color: #f5f7fa;
   min-height: 100vh;
-  padding: 90px 20px 60px;
-  box-sizing: border-box;
+  /* 因为外部 Header 是 fixed，所以这里不用加 padding-top，
+     外部 layout 已经处理了，或者如果没有处理，这里可以加 padding-top: 80px; */
+  padding: 40px 20px 60px;
+  display: flex;
+  justify-content: center;
 }
 
-.create-product-title {
-  text-align: center;
-  margin-bottom: 30px;
-  color: white;
-  font-size: 32px;
-  font-weight: bold;
-}
-
-.product-form {
-  max-width: 700px;
-  margin: auto;
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(10px);
-  padding: 40px;
+/* 表单卡片 - 纯白，圆角，阴影 */
+.form-card {
+  background: #ffffff;
+  width: 100%;
+  max-width: 800px;
   border-radius: 12px;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  padding: 40px 50px;
+  height: fit-content;
 }
 
-.dialog-image {
-  max-width: 100%;
+/* 头部标题区 */
+.form-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+.form-title {
+  font-size: 28px;
+  font-weight: 700;
+  color: #303133;
+  margin-bottom: 10px;
+}
+.form-subtitle {
+  font-size: 14px;
+  color: #909399;
 }
 
-:deep(.el-form-item__label) {
-  color: white !important;
+/* 表单主体 */
+.product-form {
+  margin-top: 20px;
+}
+
+/* 图片上传美化 */
+.cover-item :deep(.el-form-item__label) {
   font-weight: 600;
+  font-size: 16px;
+  margin-bottom: 12px;
 }
 
-:deep(.el-input__wrapper),
-:deep(.el-textarea__inner) {
-  background-color: rgba(255, 255, 255, 0.9);
+.avatar-uploader :deep(.el-upload) {
+  border: 2px dashed #dcdfe6;
+  border-radius: 8px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s;
+  width: 160px;
+  height: 160px;
+  background-color: #fcfcfc;
 }
-
-:deep(.el-upload--picture-card) {
-  background-color: rgba(255, 255, 255, 0.2);
-  border: 1px dashed rgba(255, 255, 255, 0.5);
-  color: white;
-}
-
-:deep(.el-upload--picture-card:hover) {
+.avatar-uploader :deep(.el-upload:hover) {
   border-color: #409EFF;
-  color: #409EFF;
+}
+
+.upload-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #8c939d;
+}
+.upload-icon {
+  font-size: 32px;
+  margin-bottom: 8px;
+}
+.upload-text {
+  font-size: 14px;
+}
+.avatar {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+.upload-tip {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #909399;
+}
+
+/* 标签文字加粗 */
+:deep(.el-form-item__label) {
+  color: #606266;
+  font-weight: 500;
+}
+
+/* 分区 */
+.form-section {
+  margin-bottom: 10px;
+}
+
+/* 底部按钮 */
+.form-footer {
+  margin-top: 40px;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
 }
 </style>
