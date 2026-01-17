@@ -30,16 +30,16 @@
             </el-form-item>
           </el-col>
 
-          <el-col :span="12">
-            <el-form-item label="alipayId（必填）">
-              <el-input v-model="alipayId" placeholder="请输入alipayId" clearable />
-            </el-form-item>
-          </el-col>
+<!--          <el-col :span="12">-->
+<!--            <el-form-item label="alipayId（必填）">-->
+<!--              <el-input v-model="alipayId" placeholder="请输入alipayId" clearable />-->
+<!--            </el-form-item>-->
+<!--          </el-col>-->
 
           <el-col :span="12">
             <el-form-item label="身份">
               <el-select v-model="identity" placeholder="请选择">
-                <el-option value="CUSTOMER" label="顾客" />
+
                 <el-option value="MANAGER" label="管理员" />
               </el-select>
             </el-form-item>
@@ -151,7 +151,7 @@ import { getImage } from '../../api/tools'
 import type { UploadFile } from 'element-plus'
 
 /* 状态变量（与你提供的保持一致） */
-const identity = ref('')
+const identity = ref('MANAGER')
 const username = ref('')
 const name = ref('')
 const tel = ref('')
@@ -163,7 +163,7 @@ const avatar = ref('')
 const fileList = ref<UploadFile[]>([])
 const dialogImageUrl = ref('')
 const dialogVisible = ref(false)
-const alipayId = ref('')
+const alipayId = ref('11')
 /* 验证逻辑 */
 const hasUserNameInput = computed(() => username.value !== '')
 const hasNameInput = computed(() => name.value !== '')

@@ -25,7 +25,7 @@
         <div class="info-item"><span>身份：</span>{{ parseRole(role) }}</div>
         <div class="info-item"><span>真实姓名：</span>{{ name }}</div>
         <div class="info-item"><span>电话：</span>{{ telephone }}</div>
-        <div class="info-item"><span>地址：</span>{{ location }}</div>
+<!--        <div class="info-item"><span>地址：</span>{{ location }}</div>-->
         <div class="info-item"><span>邮箱：</span>{{ email }}</div>
       </div>
 
@@ -37,41 +37,41 @@
     </div>
 
     <!-- 右侧：历史订单 -->
-    <div class="user-main">
-      <h2 class="main-title">历史订单</h2>
-      <el-table
-          :data="historyOrders"
-          stripe
-          height="auto"
-          max-height="calc(100vh - 120px)"
-          empty-text="暂无历史订单"
-      >
-        <el-table-column prop="id" label="订单号" width="120" />
-        <el-table-column label="下单时间">
-          <template #default="scope">{{ formatTime(scope.row.createTime) }}</template>
-        </el-table-column>
-        <el-table-column prop="totalAmount" label="订单金额">
-          <template #default="scope">￥{{ scope.row.totalAmount.toFixed(2) }}</template>
-        </el-table-column>
-        <el-table-column prop="realAmount" label="实付金额">
-          <template #default="scope">￥{{ scope.row.realAmount.toFixed(2) }}</template>
-        </el-table-column>
-        <el-table-column label="操作" width="120">
-          <template #default="scope">
-            <el-button type="primary" link @click="showOrderDetail(scope.row)">
-              查看详情
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-    </div>
+<!--    <div class="user-main">-->
+<!--      <h2 class="main-title">历史订单</h2>-->
+<!--      <el-table-->
+<!--          :data="historyOrders"-->
+<!--          stripe-->
+<!--          height="auto"-->
+<!--          max-height="calc(100vh - 120px)"-->
+<!--          empty-text="暂无历史订单"-->
+<!--      >-->
+<!--        <el-table-column prop="id" label="订单号" width="120" />-->
+<!--        <el-table-column label="下单时间">-->
+<!--          <template #default="scope">{{ formatTime(scope.row.createTime) }}</template>-->
+<!--        </el-table-column>-->
+<!--        <el-table-column prop="totalAmount" label="订单金额">-->
+<!--          <template #default="scope">￥{{ scope.row.totalAmount.toFixed(2) }}</template>-->
+<!--        </el-table-column>-->
+<!--        <el-table-column prop="realAmount" label="实付金额">-->
+<!--          <template #default="scope">￥{{ scope.row.realAmount.toFixed(2) }}</template>-->
+<!--        </el-table-column>-->
+<!--        <el-table-column label="操作" width="120">-->
+<!--          <template #default="scope">-->
+<!--            <el-button type="primary" link @click="showOrderDetail(scope.row)">-->
+<!--              查看详情-->
+<!--            </el-button>-->
+<!--          </template>-->
+<!--        </el-table-column>-->
+<!--      </el-table>-->
+<!--    </div>-->
 
     <!-- 修改个人信息弹窗 -->
     <el-dialog v-model="editDialogVisible" title="修改个人信息" width="500px">
       <el-form>
         <el-form-item label="真实姓名"><el-input v-model="editForm.name" /></el-form-item>
         <el-form-item label="联系电话"><el-input v-model="editForm.telephone" /></el-form-item>
-        <el-form-item label="主地址"><el-input v-model="editForm.location" type="textarea" rows="2" /></el-form-item>
+<!--        <el-form-item label="主地址"><el-input v-model="editForm.location" type="textarea" rows="2" /></el-form-item>-->
         <el-form-item label="电子邮箱"><el-input v-model="editForm.email" /></el-form-item>
         <el-form-item label="头像">
           <el-upload
@@ -96,59 +96,59 @@
     </el-dialog>
 
     <!-- 订单详情弹窗 -->
-    <el-dialog v-model="orderDetailDialogVisible" title="订单详情" width="600px">
-      <div v-if="selectedOrder">
-        <el-descriptions :column="1" border>
-          <el-descriptions-item label="订单号">{{ selectedOrder.id }}</el-descriptions-item>
-          <el-descriptions-item label="下单时间">{{ formatTime(selectedOrder.createTime) }}</el-descriptions-item>
-          <el-descriptions-item label="订单金额">￥{{ selectedOrder.totalAmount.toFixed(2) }}</el-descriptions-item>
-          <el-descriptions-item label="实付金额">￥{{ selectedOrder.realAmount.toFixed(2) }}</el-descriptions-item>
-        </el-descriptions>
+<!--    <el-dialog v-model="orderDetailDialogVisible" title="订单详情" width="600px">-->
+<!--      <div v-if="selectedOrder">-->
+<!--        <el-descriptions :column="1" border>-->
+<!--          <el-descriptions-item label="订单号">{{ selectedOrder.id }}</el-descriptions-item>-->
+<!--          <el-descriptions-item label="下单时间">{{ formatTime(selectedOrder.createTime) }}</el-descriptions-item>-->
+<!--          <el-descriptions-item label="订单金额">￥{{ selectedOrder.totalAmount.toFixed(2) }}</el-descriptions-item>-->
+<!--          <el-descriptions-item label="实付金额">￥{{ selectedOrder.realAmount.toFixed(2) }}</el-descriptions-item>-->
+<!--        </el-descriptions>-->
 
-        <el-divider>订单商品</el-divider>
-        <el-table :data="historyProducts" stripe max-height="200px">
-          <el-table-column label="商品封面" width="100">
-            <template #default="scope">
-              <el-image style="width: 80px; height: 80px" :src="scope.row.cover[0]" fit="cover" />
-            </template>
-          </el-table-column>
-          <el-table-column prop="title" label="商品标题" />
-          <el-table-column label="单价" width="100">
-            <template #default="scope">￥{{ scope.row.price.toFixed(2) }}</template>
-          </el-table-column>
-        </el-table>
-      </div>
-      <template #footer>
-        <el-button type="primary" @click="orderDetailDialogVisible = false">关闭</el-button>
-      </template>
-    </el-dialog>
+<!--        <el-divider>订单商品</el-divider>-->
+<!--        <el-table :data="historyProducts" stripe max-height="200px">-->
+<!--          <el-table-column label="商品封面" width="100">-->
+<!--            <template #default="scope">-->
+<!--              <el-image style="width: 80px; height: 80px" :src="scope.row.cover[0]" fit="cover" />-->
+<!--            </template>-->
+<!--          </el-table-column>-->
+<!--          <el-table-column prop="title" label="商品标题" />-->
+<!--          <el-table-column label="单价" width="100">-->
+<!--            <template #default="scope">￥{{ scope.row.price.toFixed(2) }}</template>-->
+<!--          </el-table-column>-->
+<!--        </el-table>-->
+<!--      </div>-->
+<!--      <template #footer>-->
+<!--        <el-button type="primary" @click="orderDetailDialogVisible = false">关闭</el-button>-->
+<!--      </template>-->
+<!--    </el-dialog>-->
 
     <!-- 地址簿管理弹窗 -->
-    <el-dialog v-model="addressDialogVisible" title="地址簿管理" width="600px">
-      <el-table :data="editForm.addressBook" stripe border style="width: 100%">
-        <el-table-column label="收件人" prop="name" width="120" />
-        <el-table-column label="电话" prop="phone" width="150" />
-        <el-table-column label="地址" prop="address" />
-        <el-table-column label="操作" width="150">
-          <template #default="scope">
-            <el-button link type="primary" @click="openAddressDialogForEdit(scope.row, scope.$index)">编辑</el-button>
-            <el-button link type="danger" @click="deleteAddress(scope.$index)">删除</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+<!--    <el-dialog v-model="addressDialogVisible" title="地址簿管理" width="600px">-->
+<!--      <el-table :data="editForm.addressBook" stripe border style="width: 100%">-->
+<!--        <el-table-column label="收件人" prop="name" width="120" />-->
+<!--        <el-table-column label="电话" prop="phone" width="150" />-->
+<!--        <el-table-column label="地址" prop="address" />-->
+<!--        <el-table-column label="操作" width="150">-->
+<!--          <template #default="scope">-->
+<!--            <el-button link type="primary" @click="openAddressDialogForEdit(scope.row, scope.$index)">编辑</el-button>-->
+<!--            <el-button link type="danger" @click="deleteAddress(scope.$index)">删除</el-button>-->
+<!--          </template>-->
+<!--        </el-table-column>-->
+<!--      </el-table>-->
 
-      <div style="text-align: right; margin-top: 15px;">
-        <el-button type="success" @click="openAddressDialogForAdd">新增地址</el-button>
-        <el-button type="primary" @click="submitAllUserInfo">保存地址簿改动</el-button>
-      </div>
-    </el-dialog>
+<!--      <div style="text-align: right; margin-top: 15px;">-->
+<!--        <el-button type="success" @click="openAddressDialogForAdd">新增地址</el-button>-->
+<!--        <el-button type="primary" @click="submitAllUserInfo">保存地址簿改动</el-button>-->
+<!--      </div>-->
+<!--    </el-dialog>-->
 
     <!-- 新增/编辑地址弹窗 -->
     <el-dialog v-model="isAddressEditing" title="编辑地址" width="400px" append-to-body>
       <el-form :model="addressForm" label-width="80px">
         <el-form-item label="收件人"><el-input v-model="addressForm.name" /></el-form-item>
         <el-form-item label="电话"><el-input v-model="addressForm.phone" /></el-form-item>
-        <el-form-item label="地址"><el-input type="textarea" rows="2" v-model="addressForm.address" /></el-form-item>
+<!--        <el-form-item label="地址"><el-input type="textarea" rows="2" v-model="addressForm.address" /></el-form-item>-->
       </el-form>
       <template #footer>
         <el-button @click="isAddressEditing = false">取消</el-button>
@@ -260,6 +260,7 @@ const handleAvatarChange = async (uploadFile: UploadFile, uploadFiles: UploadFil
     const res = await getImage(rawFile);
     if (res?.data?.code === '200') {
       editForm.avatar = res.data.data;
+      
       fileList.value = uploadFiles.slice(-1);
       ElMessage.success('头像上传成功，请保存个人信息。');
     }
