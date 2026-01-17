@@ -24,7 +24,6 @@ struct HomePage {
 
   @State token: string = AppStorage.Get<string>('token') || '';
 
-  private readonly BASE_IP: string = "http://localhost:8080";
   private readonly GET_PRODUCTS_URL: string = `${BASE_URL}/products`;
 
   aboutToAppear() {

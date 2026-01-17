@@ -24,10 +24,8 @@ class UploadServerResponse {
 @Component
 struct EditPage {
 
-  private readonly BASE_IP: string = "http://localhost:8080";
-  private readonly PRODUCTS_URL: string = `${this.BASE_IP}/api/products`;
-  // private readonly UPLOAD_IMAGE_URL: string = `http://localhost:8080/api/images`;
-  private readonly UPLOAD_IMAGE_URL: string = `${BASE_URL}/images`;
+  private readonly PRODUCTS_URL: string = `${BASE_URL}/products`;
+  private readonly UPLOAD_IMAGE_URL: string = UPLOAD_URL;
   // -----------------------
   // 1. 状态和数据存储 (表单绑定)
   // -----------------------

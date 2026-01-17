@@ -278,8 +278,9 @@ import { UserInfo } from '../model/User'; // 假设您有这个模型
 import { Post, PostRequest }from '../model/Post' // 假设您有这些模型
 import { Binding } from '@kit.ArkUI';
 
-import { photoAccessHelper } from '@kit.MediaLibraryKit';
+import picker from '@ohos.file.picker';
 import fs from '@ohos.file.fs';
+import util from '@ohos.util';
 
 import { BASE_URL, UPLOAD_URL } from '../config';
 // ----------------------------------------------------------------------
@@ -342,8 +343,7 @@ struct PublishPage {
   @State isUploading: boolean = false;
   @State uploadMessage: string = '';
 
-  // 【新增】基地址和 API 路径
-  private readonly BASE_IP = "http://localhost:8080";
+  // 【修改】使用统一配置，移除硬编码的 localhost
   private readonly USER_DETAIL_URL = `${BASE_URL}/accounts`;// 假设这个接口需要 username
   private readonly CREATE_POST_URL: string = `${BASE_URL}/products`;
 
@@ -520,53 +520,83 @@ struct PublishPage {
     this.coverUrl = '';
 
     try {
-      // ① 创建图片选择器
-      const picker = new photoAccessHelper.PhotoViewPicker();
+      // ① 打开文件选择器 (仿照 RegisterPage.ets)
+      const documentPicker = new picker.DocumentViewPicker();
+      const options = new picker.DocumentSelectOptions();
+      options.maxSelectNumber = 1;
+      const result = await documentPicker.select(options);
 
-      // ② 配置选项：【关键】maxSelectNumber 设置为 1
-      const options: photoAccessHelper.PhotoSelectOptions = {
-        MIMEType: photoAccessHelper.PhotoViewMIMETypes.IMAGE_TYPE,
-        maxSelectNumber: 1
-      };
-
-      // ③ 选择图片
-      const result = await picker.select(options);
-
-      if (!result || result.photoUris.length === 0) {
+      if (!result || result.length === 0) {
         this.uploadMessage = "未选择图片";
         this.isUploading = false;
         return;
       }
 
-      const uri = result.photoUris[0];
+      const sourceUri = result[0];
 
-      // ④ 读取文件为字节数组 (参照 RegisterPage 逻辑)
-      const fileName = `post_image_${Date.now()}.jpg`;
+      // ② 将文件复制到沙箱 Cache 目录 (标准操作，确保有读取权限)
+      const context = getContext(this);
+      const cacheDir = context.cacheDir;
+      const timeStr = new Date().getTime();
+      const fileName = `post_image_${timeStr}.jpg`;
+      const targetPath = `${cacheDir}/${fileName}`;
 
-      let file: fs.File | null = null;
-      let uploadResultUrl = ''; // 存储后端返回的 URL
+      let srcFile = fs.openSync(sourceUri, fs.OpenMode.READ_ONLY);
+      let destFile = fs.openSync(targetPath, fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE);
+      let bufSize = 4096;
+      let buffer = new ArrayBuffer(bufSize);
+      let readLen = 0;
+      while ((readLen = fs.readSync(srcFile.fd, buffer, { length: bufSize })) > 0) {
+        fs.writeSync(destFile.fd, buffer, { length: readLen });
+      }
+      fs.closeSync(srcFile);
+      fs.closeSync(destFile);
+
+      // ③ 读取文件所有内容到内存
+      const fileStat = fs.statSync(targetPath);
+      const fileContent = new ArrayBuffer(fileStat.size);
+      const fileToRead = fs.openSync(targetPath, fs.OpenMode.READ_ONLY);
+      fs.readSync(fileToRead.fd, fileContent);
+      fs.closeSync(fileToRead);
+
+      // ④ 手动构造 Multipart/form-data 数据包 (仿照 RegisterPage.ets)
+      const boundary = '----WebKitFormBoundary' + timeStr;
+
+      // 构造"头部"字符串
+      let headerStr = `--${boundary}\r\n`;
+      headerStr += `Content-Disposition: form-data; name="file"; filename="${fileName}"\r\n`;
+      headerStr += `Content-Type: image/jpeg\r\n`;
+      headerStr += `\r\n`; // 头部和正文之间必须有个空行
+
+      // 构造"尾部"字符串
+      let footerStr = `\r\n--${boundary}--`;
+
+      // 编码字符串为字节数组
+      let textEncoder = new util.TextEncoder();
+      let headerBytes = textEncoder.encodeInto(headerStr);
+      let footerBytes = textEncoder.encodeInto(footerStr);
+      let fileBytes = new Uint8Array(fileContent);
+
+      // 拼接完整数据包 (头 + 文件内容 + 尾)
+      let totalSize = headerBytes.length + fileBytes.length + footerBytes.length;
+      let fullPayload = new Uint8Array(totalSize);
+
+      fullPayload.set(headerBytes, 0);
+      fullPayload.set(fileBytes, headerBytes.length);
+      fullPayload.set(footerBytes, headerBytes.length + fileBytes.length);
+
+      // ⑤ 发送请求
+      const uploadUrl = UPLOAD_URL; // 使用统一配置
+      const httpRequest = http.createHttp();
 
       try {
-        file = fs.openSync(uri, fs.OpenMode.READ_ONLY);
-        const stat = fs.statSync(uri);
-        const buffer = new ArrayBuffer(stat.size);
-        fs.readSync(file.fd, buffer);
-        fs.closeSync(file);
-        file = null;
-
-        // ⑤ 上传到你的后端
-        // 【注意】请确保这个 URL 是有效的图片上传接口
-        const uploadUrl = "http://localhost:8080/api/images";
-        const httpRequest = http.createHttp();
-
         const uploadRes = await httpRequest.request(uploadUrl, {
           method: http.RequestMethod.POST,
           header: {
-            "Content-Type": "application/octet-stream",
-            "file-name": fileName
+            "Content-Type": `multipart/form-data; boundary=${boundary}`,
           },
-          extraData: buffer,
-          expectDataType: http.HttpDataType.STRING
+          extraData: fullPayload.buffer,
+          connectTimeout: 10000
         });
 
         httpRequest.destroy();
@@ -576,11 +606,11 @@ struct PublishPage {
           const uploadResult = JSON.parse(uploadRes.result.toString()) as UploadServerResponse;
 
           if (uploadResult.code == 200 || uploadResult.code == "200") {
-
             // 确保 data 存在且非空
             if (uploadResult.data) {
-              // 【关键修改】使用非空断言 '!' 消除 null 的可能性
-              uploadResultUrl = uploadResult.data!;
+              this.coverUrl = uploadResult.data;
+              this.uploadMessage = `图片上传成功！`;
+              promptAction.showToast({ message: this.uploadMessage });
             } else {
               throw new Error(`图片上传失败: ${uploadResult.msg || '数据为空'}`);
             }
@@ -590,20 +620,10 @@ struct PublishPage {
         } else {
           throw new Error(`图片服务器响应错误: ${uploadRes.responseCode}`);
         }
-      } catch(ioError) {
-        if (file) {
-          fs.closeSync(file);
-        }
-        const wrappedError = new Error(`文件操作或上传失败: ${ioError}`);
-
-        // 【关键修改点 2】: 抛出标准的 Error 对象
-        throw wrappedError;
+      } catch(uploadError) {
+        httpRequest.destroy();
+        throw new Error(`上传请求失败: ${uploadError}`);
       }
-
-      // ⑦ 更新状态
-      this.coverUrl = uploadResultUrl;
-      this.uploadMessage = `图片上传成功！`;
-      promptAction.showToast({ message: this.uploadMessage });
 
     } catch (e) {
       console.error("图片上传总异常:", e);

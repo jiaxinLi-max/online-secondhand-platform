@@ -1127,8 +1127,7 @@ import promptAction from '@ohos.promptAction';
 import picker from '@ohos.file.picker';
 import fs from '@ohos.file.fs';
 import util from '@ohos.util';
-// 假设 config 里面导出了这两个常量，如果没有请取消下面的注释并手动定义
-// import { BASE_URL, UPLOAD_URL } from '../config';
+import { BASE_URL, UPLOAD_URL } from '../config';
 
 // --- 1. 定义数据模型 ---
 
@@ -1186,9 +1185,9 @@ struct RegisterPage {
 
   @State message: string = '';
 
-  // 接口地址 (请确保 IP 是你电脑的局域网 IP)
-  private readonly BASE_URL: string = "http://192.168.3.66:8080/api/accounts";
-  private readonly UPLOAD_URL: string = "http://192.168.3.66:8080/api/images";
+  // 接口地址 - 使用统一配置
+  private readonly BASE_URL: string = `${BASE_URL}/accounts`;
+  private readonly UPLOAD_URL: string = UPLOAD_URL;
 
   build() {
     Column() {
