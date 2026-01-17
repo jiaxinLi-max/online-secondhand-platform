@@ -3,6 +3,8 @@ import promptAction from '@ohos.promptAction';
 import http from '@ohos.net.http';
 import { Post } from '../model/Post';
 
+import { BASE_URL, UPLOAD_URL } from '../config';
+
 // 服务器响应数据结构
 class ServerResponse<T> {
   code: string | number = "";
@@ -61,7 +63,7 @@ class PaymentData {
 @Component
 struct DetailPage {
   private readonly BASE_IP: string = "http://localhost:8080";
-  private readonly PRODUCTS_API_URL: string = `${this.BASE_IP}/api/products`;
+  private readonly PRODUCTS_API_URL: string = `${BASE_URL}/products`;
   @State token: string = AppStorage.Get<string>('token') || '';
   @State postId: string = '';
   @State postDetail: Post | null = null;
@@ -198,11 +200,11 @@ struct DetailPage {
     orderPayload.payment_method = "ALIPAY";
 
     try {
-      const fullUrl = `${this.BASE_IP}/api/orders/checkout`;
+      const fullUrl = `${BASE_URL}/orders/checkout`;
       console.log('Request URL:', fullUrl);
       console.log('Request Payload:', JSON.stringify(orderPayload));
 
-      const res = await httpRequest.request(`${this.BASE_IP}/api/orders/checkout`, {
+      const res = await httpRequest.request(`${BASE_URL}/orders/checkout`, {
         method: http.RequestMethod.POST,
         header: {
           'Content-Type': 'application/json',
