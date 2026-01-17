@@ -1187,8 +1187,8 @@ struct RegisterPage {
   @State message: string = '';
 
   // 接口地址 (请确保 IP 是你电脑的局域网 IP)
-  private readonly BASE_URL: string = "http://localhost:8080/api/accounts";
-  private readonly UPLOAD_URL: string = "http://localhost:8080/api/images";
+  private readonly BASE_URL: string = "http://192.168.3.66:8080/api/accounts";
+  private readonly UPLOAD_URL: string = "http://192.168.3.66:8080/api/images";
 
   build() {
     Column() {
