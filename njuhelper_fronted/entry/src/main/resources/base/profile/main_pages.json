@@ -1,0 +1,20 @@
+{
+  "src": [
+    "pages/Index",
+    "pages/LoginPage",
+    "pages/RegisterPage",
+    "pages/HomePage",
+
+    "pages/EditProfilePage",
+
+    "pages/DetailPage",
+    "pages/EditPage",
+    "pages/PublishPage",
+    "pages/ProfilePage",
+    "pages/OrdersPage",
+    "pages/MyPostsPage"
+
+  ]
+}
+
+
